@@ -1,0 +1,214 @@
+{
+  "project_name": "Stage 1: Mughal Royal Palace 3D Cinematic Wedding Invitation",
+  "couple": {
+    "groom": "SHAHROZ ALI ARIFI",
+    "bride": "AFREEN PERWEEN",
+    "tagline": "WEDS",
+    "date_line": "DECEMBER 18, 2026 • ROYAL HERITAGE PALACE, AGRA",
+    "invocation": "بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+  },
+  "app_type": "3d_experience",
+  "theme": "Mughal Royal Palace Elegance & Grandeur (Dark Emerald, Antique Gold, Ivory Makrana Marble)",
+  "color_palette": {
+    "primary": {
+      "antique_gold": "#D4AF37",
+      "rich_gold": "#E5C158",
+      "pale_gold": "#F2DE9C",
+      "deep_gold_shadow": "#997A15"
+    },
+    "background": {
+      "royal_emerald_void": "#03140E",
+      "deep_emerald_950": "#051D14",
+      "emerald_rich_900": "#0A291D",
+      "emerald_tint_800": "#103829"
+    },
+    "surfaces": {
+      "ivory_marble": "#FAF6EE",
+      "sandstone_cream": "#F1E9D2",
+      "overlay_scrim": "rgba(3, 20, 14, 0.78)",
+      "card_glass": "rgba(5, 29, 20, 0.82)"
+    },
+    "accents": {
+      "ruby_rose": "#8A1C2C",
+      "warm_lantern_glow": "#FFB84D",
+      "candle_amber": "#FFA02E",
+      "pearl_white": "#FFFFFF"
+    },
+    "borders": {
+      "gold_subtle": "rgba(212, 175, 55, 0.28)",
+      "gold_medium": "rgba(212, 175, 55, 0.45)",
+      "gold_bright": "rgba(229, 193, 88, 0.75)"
+    }
+  },
+  "typography": {
+    "font_strategy": "Classical Imperial Court: High-contrast Regal Serif for titles + Chiseled Display for couples' names + Clean Elegant Sans-Serif for captions and dates",
+    "fonts": {
+      "heading_display": "Cinzel Decorative, Cinzel, Cormorant Garamond, serif",
+      "heading_serif": "Cormorant Garamond, Playfair Display, serif",
+      "body_ui": "Outfit, Manrope, sans-serif",
+      "urdu_arabic_invocation": "Amiri, Scheherazade New, serif"
+    },
+    "scale": {
+      "invocation": "text-sm sm:text-base tracking-[0.25em] text-[#E5C158]/80 font-serif",
+      "groom_title": "text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.18em] uppercase leading-tight font-['Cinzel']",
+      "connector_weds": "text-xs sm:text-sm md:text-base tracking-[0.45em] uppercase font-light text-[#D4AF37]/90 py-1",
+      "bride_title": "text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.18em] uppercase leading-tight font-['Cinzel']",
+      "date_line": "text-xs sm:text-sm tracking-[0.3em] font-medium text-[#FAF6EE]/90 uppercase",
+      "ui_buttons": "text-xs tracking-[0.22em] uppercase font-semibold font-['Outfit']"
+    }
+  },
+  "three_scene_architecture": {
+    "libraries": [
+      "@react-three/fiber",
+      "@react-three/drei",
+      "three",
+      "gsap"
+    ],
+    "environment_lighting": {
+      "ambient_light": {
+        "color": "#11382A",
+        "intensity": 0.8
+      },
+      "moonlight_directional": {
+        "color": "#81A792",
+        "intensity": 0.9,
+        "position": [0, 15, 12]
+      },
+      "portal_warm_golden_key": {
+        "color": "#FFB84D",
+        "intensity": 3.8,
+        "position": [0, 3, -1],
+        "distance": 18,
+        "decay": 2
+      },
+      "lantern_accent_lights": [
+        {"position": [-3.8, 2.8, 1.2], "color": "#FFA02E", "intensity": 1.6},
+        {"position": [3.8, 2.8, 1.2], "color": "#FFA02E", "intensity": 1.6},
+        {"position": [-2.2, 4.2, 0.4], "color": "#FFD272", "intensity": 1.4},
+        {"position": [2.2, 4.2, 0.4], "color": "#FFD272", "intensity": 1.4}
+      ]
+    },
+    "components_breakdown": {
+      "SceneContainer": "/app/frontend/src/components/palace/SceneContainer.js",
+      "MughalArchFacade": "/app/frontend/src/components/palace/MughalArchFacade.js",
+      "GoldenPalaceDoors": "/app/frontend/src/components/palace/GoldenPalaceDoors.js",
+      "CarvedMarblePillars": "/app/frontend/src/components/palace/CarvedMarblePillars.js",
+      "ReflectiveMarbleFloor": "/app/frontend/src/components/palace/ReflectiveMarbleFloor.js",
+      "HangingLanterns": "/app/frontend/src/components/palace/HangingLanterns.js",
+      "FloatingGoldParticles": "/app/frontend/src/components/palace/FloatingGoldParticles.js",
+      "EmeraldFloralDecorations": "/app/frontend/src/components/palace/EmeraldFloralDecorations.js",
+      "CinematicCameraController": "/app/frontend/src/components/palace/CinematicCameraController.js"
+    },
+    "geometry_specifications": {
+      "pishtaq_arch": "Multi-tiered cusped Mughal arch (9 cusps) rendered using procedural ExtrudeGeometry or composite curved arch segments with gold trim and Makrana ivory marble base texture",
+      "palace_doors": "Two massive antique-gold filigree leaves with jaali grid, brass rosettes, carved arch tops, pivoting on outer hinge axes (Y-axis rotation: left 0 -> -75 deg, right 0 -> +75 deg)",
+      "marble_floor": "Glossy low-roughness PlaneGeometry (roughness: 0.18, metalness: 0.25) reflecting warm lantern light and golden arch door edges",
+      "particles": "250-400 instanced floating gold ember/dust particles with slow upward drift and turbulence"
+    }
+  },
+  "animation_sequence_timeline": {
+    "phase_0_curtain": "0.0s - 1.2s: Dark emerald void (#03140E) with delicate royal crest monogram and pulsing loader text 'ENTERING ROYAL MUGHAL PALACE...'",
+    "phase_1_reveal": "1.2s - 2.8s: Scrim fades to 20%, camera starts at [0, 1.2, 8.5], warm lantern lights flare up with warm amber glow",
+    "phase_2_doors_open": "2.8s - 5.0s: Symmetrical antique-gold doors smoothly rotate open outward (-72 deg and +72 deg), interior royal palace light spills forward",
+    "phase_3_camera_glide": "3.5s - 6.0s: Camera dolly forward from Z=8.5 to Z=4.2 with subtle tilt up toward arch apex, floating particles accelerate gently",
+    "phase_4_title_overlay": "5.0s - 6.8s: Royal title card gracefully emerges with soft gold letter-spacing expansion: Invocations -> SHAHROZ ALI ARIFI -> WEDS -> AFREEN PERWEEN -> Date line",
+    "phase_5_idle_interactive": "6.8s+: Mouse movement on desktop or gyroscope/touch drag on mobile produces smooth parallax camera sway (clamped to ±0.6 rad). Subtle breathing pulse on lanterns and scroll indicator"
+  },
+  "overlay_ui_specifications": {
+    "top_nav": {
+      "container": "fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 sm:px-8 py-4 pointer-events-none",
+      "brand_monogram": "pointer-events-auto flex items-center gap-2 bg-[#051D14]/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#D4AF37]/30 text-[#E5C158] font-serif shadow-lg",
+      "controls_group": "pointer-events-auto flex items-center gap-2 sm:gap-3"
+    },
+    "buttons": {
+      "audio_toggle": {
+        "style": "bg-[#051D14]/85 hover:bg-[#0A291D] active:scale-95 text-[#E5C158] hover:text-[#FAF6EE] border border-[#D4AF37]/35 hover:border-[#D4AF37]/70 backdrop-blur-md rounded-full px-3.5 py-2 flex items-center gap-2 text-xs tracking-wider transition-all duration-300 shadow-lg cursor-pointer",
+        "test_id": "audio-toggle-button",
+        "description": "Muted by default with audio wave icon; plays royal ambient sitar/drone harmonic audio synthesized in browser Web Audio API upon toggle"
+      },
+      "skip_intro": {
+        "style": "bg-[#051D14]/85 hover:bg-[#0A291D] active:scale-95 text-[#D4AF37] hover:text-[#FAF6EE] border border-[#D4AF37]/35 hover:border-[#D4AF37]/70 backdrop-blur-md rounded-full px-4 py-2 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 shadow-lg cursor-pointer",
+        "test_id": "skip-intro-button",
+        "description": "Immediately advances animation timeline to open doors and revealed title card"
+      },
+      "replay_intro": {
+        "style": "bg-[#051D14]/75 hover:bg-[#0A291D] text-[#D4AF37]/80 hover:text-[#FAF6EE] border border-[#D4AF37]/25 rounded-full px-3 py-1.5 text-[11px] tracking-wider uppercase transition-all shadow-md cursor-pointer",
+        "test_id": "replay-intro-button"
+      }
+    },
+    "title_reveal_card": {
+      "container": "relative z-30 max-w-2xl mx-auto text-center px-4 sm:px-6 py-6 sm:py-8 rounded-2xl bg-gradient-to-b from-[#03140E]/88 via-[#051D14]/82 to-[#03140E]/90 backdrop-blur-xl border border-[#D4AF37]/35 shadow-[0_12px_45px_rgba(0,0,0,0.65),0_0_20px_rgba(212,175,55,0.18)] pointer-events-auto",
+      "filigree_corners": "Mughal floral corner flourishes with 1px gold ornamental lines",
+      "test_id": "wedding-invitation-title-card"
+    },
+    "scroll_indicator": {
+      "container": "fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 pointer-events-auto text-[#D4AF37]/80 hover:text-[#FAF6EE] transition-colors cursor-pointer",
+      "label": "text-[10px] sm:text-xs tracking-[0.35em] uppercase font-light text-[#E5C158]/85",
+      "icon": "animate-bounce w-5 h-5 text-[#D4AF37]",
+      "test_id": "scroll-down-indicator"
+    },
+    "webgl_fallback_screen": {
+      "container": "min-h-screen bg-[#03140E] flex items-center justify-center p-6 text-center text-[#FAF6EE]",
+      "card": "max-w-md p-8 rounded-2xl border border-[#D4AF37]/40 bg-[#051D14]/90 backdrop-blur-xl shadow-2xl",
+      "test_id": "webgl-fallback-container",
+      "image_fallback": "Uses high-res photorealistic Mughal entrance photograph with CSS zoom/parallax & audio toggle"
+    }
+  },
+  "audio_strategy": {
+    "engine": "Web Audio API Harmonic Synthesizer (No external asset dependency, 100% reliable)",
+    "soundscape": "Indian Classical Raag Darbari / Yaman inspired harmonic drone with multi-oscillator Tanpura fundamental (110Hz A2 + harmonics), soft resonant bamboo flute tone, and gentle metallic temple chime accents at key door-open moments",
+    "autoplay_policy": "Initially muted in accordance with mobile browser policies. Unmutes seamlessly upon user tap on 'Play Music' button or interactive toggle"
+  },
+  "image_urls": [
+    {
+      "category": "fallback_architecture_entrance",
+      "image_url": "https://images.unsplash.com/photo-1524228529766-4d7fe5dc55ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxtdWdoYWwlMjBwYWxhY2UlMjBhcmNoJTIwbWFyYmxlJTIwZ29sZHxlbnwwfHx8fDE3OTcyNDQ1Njh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Authentic ornate antique brass and gold gate set within a decorative Mughal emerald carved arched wall in City Palace Jaipur"
+    },
+    {
+      "category": "door_and_arch_detail",
+      "image_url": "https://images.unsplash.com/photo-1591946522651-90fbace43004?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwyfHxtdWdoYWwlMjBwYWxhY2UlMjBhcmNoJTIwbWFyYmxlJTIwZ29sZHxlbnwwfHx8fDE3OTcyNDQ1Njh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Grand carved multi-cusped palace portal arch with detailed green-gold relief work"
+    },
+    {
+      "category": "marble_and_gold_texture",
+      "image_url": "https://images.unsplash.com/photo-1606767041004-6b918abe92be?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwzfHxtYXJibGUlMjB0ZXh0dXJlJTIwZ29sZHxlbnwwfHx8fDE3OTcyNDQ1NzJ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Swirling ivory marble with warm golden veining for floor and pillar shading"
+    },
+    {
+      "category": "palace_facade_depth",
+      "image_url": "https://images.unsplash.com/photo-1524309784716-6a4be8299c7f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwzfHxtdWdoYWwlMjBwYWxhY2UlMjBhcmNoJTIwbWFyYmxlJTIwZ29sZHxlbnwwfHx8fDE3OTcyNDQ1Njh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Grand imperial marble pavilion and symmetrical jharokhas with jaali screens"
+    }
+  ],
+  "accessibility_and_mobile": {
+    "mobile_priority": "Android and iOS high performance: PixelRatio clamped to max 1.75 to preserve battery and 60fps frame rate; touch-drag parallax with low damping factor; responsive typography with clamp(); UI buttons with min 44x44px hit targets",
+    "contrast_compliance": "All text elements maintain WCAG AAA compliant contrast on dark emerald backing with gold borders and backdrop-blur scrims",
+    "prefers_reduced_motion": "Respects OS reduced motion settings by skipping 3D camera pan directly to open doors and resting state",
+    "test_ids": {
+      "canvas_container": "r3f-canvas-container",
+      "loading_screen": "palace-intro-loader",
+      "audio_button": "audio-toggle-button",
+      "skip_button": "skip-intro-button",
+      "title_card": "wedding-invitation-title-card",
+      "scroll_indicator": "scroll-down-indicator",
+      "groom_name": "invitation-groom-name",
+      "bride_name": "invitation-bride-name",
+      "date_venue": "invitation-date-venue",
+      "fallback_screen": "webgl-fallback-container"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install needed 3D & icon packages: yarn add three @react-three/fiber @react-three/drei gsap lucide-react canvas-confetti",
+    "Ensure all components use .js / .jsx files (NOT .tsx)",
+    "Render a full-screen React Three Fiber Canvas with Suspense and an initial dark-emerald opening curtain",
+    "Build the procedural Mughal arch entrance using symmetrical multi-tiered arches, carved ivory marble pillars, 2 pivoting golden doors, 4 hanging lanterns with warm point lights, and an upward-drifting golden particle field",
+    "Coordinate the opening sequence via GSAP or R3F useFrame: Doors pivot open as camera dollies in smoothly from Z=8.5 to Z=4.2",
+    "Upon reaching entrance aperture, reveal the cinematic gold-glass card with 'SHAHROZ ALI ARIFI / WEDS / AFREEN PERWEEN' and date placeholder",
+    "Implement Web Audio API ambient sitar/tanpura harmonic synthesizer that starts muted, with a clear audio toggle button with live visualizer indicator in the header",
+    "Support a responsive Skip Intro button that instantly completes the door opening and camera tween",
+    "Include gentle mouse parallax on desktop and touch-drag parallax on mobile",
+    "Provide a graceful WebGL detection error boundary: if WebGL is unsupported or crashes, display the rich fallback screen with the Jaipur royal palace gate photo and matching audio toggle",
+    "Add all data-testid attributes specified in accessibility_and_mobile.test_ids"
+  ]
+}
