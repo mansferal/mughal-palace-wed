@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { lanternBody } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { experience, gateValue } from "@/experience/store";
+import { Chain } from "@/scenes/shared/Ornaments";
 
 let bodyGeo;
 
@@ -14,27 +15,27 @@ export const ENTRANCE_LIGHTS = [
   { p: [3.7, 2.75, 1.65], c: "#ffa63a", i: 12 },
 ];
 
-export function Lantern({ position, hang = 0, seed = 0, glowScale = 1.8, on, color = "#ffb24d" }) {
+export function Lantern({ position, hang = 0, arm = 0, seed = 0, glowScale = 1.8, on, color = "#ffb24d" }) {
   const m = getMaterials();
   bodyGeo = bodyGeo || lanternBody();
   const group = useRef();
   const glow = useRef();
+  const flame = useRef();
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const L = experience.intro.light;
     const flicker = 0.9 + 0.1 * Math.sin(t * 7.3 + seed) * Math.sin(t * 3.1 + seed * 2);
-    if (hang) group.current.rotation.z = Math.sin(t * 0.7 + seed) * 0.025;
-    glow.current.material.opacity = 0.85 * L * flicker * gateValue(on);
+    if (hang) group.current.rotation.z = Math.sin(t * 0.7 + seed) * 0.012;
+    const lit = L * gateValue(on);
+    glow.current.material.opacity = 0.85 * flicker * lit;
+    flame.current.visible = lit > 0.03;
+    flame.current.scale.setScalar(Math.max(0.05, lit) * flicker);
   });
   return (
     <group ref={group} position={position}>
-      {hang > 0 && (
-        <mesh position={[0, hang / 2, 0]} material={m.gold}>
-          <cylinderGeometry args={[0.012, 0.012, hang, 4]} />
-        </mesh>
-      )}
+      {hang > 0 && <Chain length={hang} arm={arm} />}
       <mesh geometry={bodyGeo} material={m.cage} />
-      <mesh position={[0, -0.5, 0]} material={m.flame}>
+      <mesh ref={flame} position={[0, -0.5, 0]} material={m.flame}>
         <sphereGeometry args={[0.15, 12, 10]} />
       </mesh>
       <sprite ref={glow} position={[0, -0.5, 0]} scale={[glowScale, glowScale, 1]}>

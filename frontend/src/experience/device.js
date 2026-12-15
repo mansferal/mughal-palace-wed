@@ -19,3 +19,9 @@ export function getQuality() {
   const mem = navigator.deviceMemory || 4;
   return coarse || small || cores <= 4 || mem <= 4 ? "low" : "high";
 }
+
+// Older / weaker devices keep the same geometry but use lighter shading.
+export function isOlderDevice() {
+  if (new URLSearchParams(window.location.search).get("q") === "low") return true;
+  return (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3;
+}

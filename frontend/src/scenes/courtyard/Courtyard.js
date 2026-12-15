@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import * as THREE from "three";
-import { lotusFinial } from "@/three/geometry";
+import { lotusFinial, lobedRing, lobedShape } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { experience, gateValue } from "@/experience/store";
 import { ArcadeWall } from "@/scenes/shared/Arcade";
@@ -11,7 +11,8 @@ import { Chandelier } from "@/scenes/shared/Chandelier";
 import { Lantern, Stand } from "@/scenes/entrance/Lanterns";
 import { FloralSet } from "@/scenes/entrance/Florals";
 import { CenterFacade } from "@/scenes/entrance/Facade";
-import { CypressRow } from "@/scenes/forecourt/Forecourt";
+import { CypressRow, ShrubRow } from "@/scenes/shared/Foliage";
+import { Chhatri } from "@/scenes/shared/Ornaments";
 import { Covenant } from "@/scenes/story/StoryObjects";
 
 export const COURT = { z0: -36, z1: -86, half: 15, fountainZ: -58, height: 9 };
@@ -31,34 +32,52 @@ const UPPER = { y0: 5.8, half: 1.0, springH: 0.9, rise: 1.2 };
 
 const CYP = (() => {
   const out = [];
-  for (let z = -40; z >= -66; z -= 4) if (Math.abs(z - FZ) > 6) out.push([-2.4, z], [2.4, z]);
+  for (let z = -40; z >= -66; z -= 4) if (Math.abs(z - FZ) > 13) out.push([-2.4, z], [2.4, z]);
   [-13, -10, 10, 13].forEach((x) => out.push([x, FZ - 2.4], [x, FZ + 2.4], [x, -74], [x, -80]));
   return out;
 })();
 
 const SIDE_FOUNTAINS = [[-7.6, -47], [7.6, -47], [-7.6, -71], [7.6, -71]];
 
+// Clipped shrubs at the corners and edge midpoints of each garden parterre.
+const SHRUBS = (() => {
+  const out = [];
+  const beds = [[(COURT.z0 - 1.5 + FZ + 0.7) / 2, COURT.z0 - 1.5 - FZ - 0.7], [(FZ - 0.7 + COURT.z1 + 1.5) / 2, FZ - 0.7 - COURT.z1 - 1.5]];
+  [-1, 1].forEach((s) =>
+    beds.forEach(([z, d]) => {
+      [-1, 1].forEach((kx) => [-1, 1].forEach((kz) => out.push([s * (7.6 + kx * 5.5), z + kz * (d / 2 - 0.7)])));
+      [-1, 1].forEach((kz) => out.push([s * 7.6 + 3.2, z + kz * (d / 2 - 0.7)], [s * 7.6 - 3.2, z + kz * (d / 2 - 0.7)]));
+    })
+  );
+  return out.filter(([x, z]) => !SIDE_FOUNTAINS.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < 2.2));
+})();
+
 function SideFountain({ position, delay }) {
   const m = getMaterials();
   const jet = useRef();
+  const g = useMemo(() => {
+    const w = new THREE.ShapeGeometry(lobedShape(1.02, 8), 48);
+    w.rotateX(-Math.PI / 2);
+    return { rim: lobedRing(1.2, 0.2, 0.42, 8), water: w, ped: lotusFinial() };
+  }, []);
   useFrame(() => {
-    const g = gateValue(["awaken", delay]);
-    jet.current.visible = g > 0.02;
-    jet.current.scale.set(1, Math.max(0.01, g), 1);
+    const v = gateValue(["awaken", delay]);
+    jet.current.visible = v > 0.02;
+    jet.current.scale.set(1, Math.max(0.01, v), 1);
   });
   return (
     <group position={position}>
-      <mesh position={[0, 0.2, 0]} material={m.marble}>
-        <cylinderGeometry args={[1.1, 1.2, 0.4, 32]} />
+      <mesh geometry={g.rim} material={m.marble} castShadow receiveShadow />
+      <mesh position={[0, 0.17, 0]} material={m.marbleDeep}>
+        <cylinderGeometry args={[1.0, 1.0, 0.34, 48]} />
       </mesh>
-      <mesh position={[0, 0.41, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.water}>
-        <circleGeometry args={[1.0, 32]} />
-      </mesh>
+      <mesh geometry={g.water} position={[0, 0.36, 0]} material={m.water} />
+      <mesh geometry={g.ped} position={[0, 0.3, 0]} scale={0.8} material={m.marble} />
       <group ref={jet}>
-        <mesh position={[0, 0.95, 0]} material={m.waterSheet}>
-          <cylinderGeometry args={[0.03, 0.09, 1.1, 10, 1, true]} />
+        <mesh position={[0, 1.05, 0]} material={m.waterSheet}>
+          <cylinderGeometry args={[0.025, 0.08, 1.1, 16, 1, true]} />
         </mesh>
-        <Sparkles count={16} scale={[0.6, 1.3, 0.6]} position={[0, 1.2, 0]} size={2} speed={0.8} color="#e6f5ff" opacity={0.75} />
+        <Sparkles count={14} scale={[0.6, 1.3, 0.6]} position={[0, 1.2, 0]} size={1.5} speed={0.9} color="#e6f5ff" opacity={0.6} />
       </group>
     </group>
   );
@@ -68,24 +87,19 @@ function SideFountain({ position, delay }) {
 function Streams() {
   const m = getMaterials();
   const g = useMemo(() => {
-    const tex = m.waterTex.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(5, 1);
-    const mat = m.water.clone();
-    mat.bumpMap = tex;
+    const mat = m.stream;
     const mk = (dir) => {
-      const p = new THREE.PlaneGeometry(10.1, 1.3);
+      const p = new THREE.PlaneGeometry(10.1, 1.3, 1, 1);
       p.translate(dir * 5.05, 0, 0);
       return p;
     };
     const diyas = new THREE.BufferGeometry();
     diyas.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(30), 3));
-    return { tex, mat, left: mk(1), right: mk(-1), diyas, lotus: lotusFinial() };
+    return { mat, left: mk(1), right: mk(-1), diyas, lotus: lotusFinial() };
   }, [m]);
   const refs = useRef({});
-  useFrame((_, dt) => {
+  useFrame(() => {
     const v = experience.story.streams;
-    g.tex.offset.x -= dt * 0.2;
     refs.current.l.scale.x = Math.max(0.001, v);
     refs.current.r.scale.x = Math.max(0.001, v);
     refs.current.sl.visible = refs.current.sr.visible = v > 0.01;
@@ -100,13 +114,13 @@ function Streams() {
   });
   return (
     <group>
-      <mesh ref={(el) => (refs.current.l = el)} geometry={g.left} material={g.mat} position={[-14, 0.035, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
-      <mesh ref={(el) => (refs.current.r = el)} geometry={g.right} material={g.mat} position={[14, 0.035, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh ref={(el) => (refs.current.l = el)} geometry={g.left} material={g.mat} position={[-14, 0.05, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh ref={(el) => (refs.current.r = el)} geometry={g.right} material={g.mat} position={[14, 0.05, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
       {[-1, 1].map((s) => (
         <group key={s} position={[s * 14.6, 1.5, FZ]}>
           <mesh geometry={g.lotus} rotation={[0, 0, s * Math.PI / 2]} material={m.gold} />
-          <mesh ref={(el) => (refs.current[s < 0 ? "sl" : "sr"] = el)} position={[-s * 0.35, -0.75, 0]} material={m.waterSheet}>
-            <boxGeometry args={[0.05, 1.5, 0.5]} />
+          <mesh ref={(el) => (refs.current[s < 0 ? "sl" : "sr"] = el)} position={[-s * 0.35, -0.75, 0]} rotation={[0, Math.PI / 2, 0]} material={m.waterSheet}>
+            <planeGeometry args={[0.5, 1.5]} />
           </mesh>
         </group>
       ))}
@@ -142,9 +156,21 @@ function Gardens() {
             <boxGeometry args={[28, 0.18, 0.2]} />
           </mesh>
           {quads.map(([x, z, d]) => (
-            <mesh key={z} position={[s * x, 0.04, z]} rotation={[-Math.PI / 2, 0, 0]} material={m.grass}>
-              <planeGeometry args={[12.4, d]} />
-            </mesh>
+            <group key={z}>
+              <mesh position={[s * x, 0.04, z]} rotation={[-Math.PI / 2, 0, 0]} material={m.grass} receiveShadow>
+                <planeGeometry args={[12.4, d]} />
+              </mesh>
+              {[-1, 1].map((k) => (
+                <mesh key={`x${k}`} position={[s * x + k * 6.2, 0.11, z]} material={m.sandstone} castShadow receiveShadow>
+                  <boxGeometry args={[0.28, 0.22, d + 0.28]} />
+                </mesh>
+              ))}
+              {[-1, 1].map((k) => (
+                <mesh key={`z${k}`} position={[s * x, 0.11, z + k * d / 2]} material={m.sandstone} castShadow receiveShadow>
+                  <boxGeometry args={[12.4, 0.22, 0.28]} />
+                </mesh>
+              ))}
+            </group>
           ))}
         </group>
       ))}
@@ -166,6 +192,10 @@ export function Courtyard({ quality }) {
       <Gardens />
       <Streams />
       <CypressRow spots={CYP} />
+      <ShrubRow spots={SHRUBS} />
+      {[[-half - 0.9, z0 - 0.6], [half + 0.9, z0 - 0.6], [-half - 0.9, z1 - 0.9], [half + 0.9, z1 - 0.9]].map(([x, z]) => (
+        <Chhatri key={`${x}${z}`} position={[x, height + 0.2, z]} scale={1.15} />
+      ))}
       <Fountain position={[0, 0, FZ]} quality={quality} on={["streams", 0.82]} />
       {SIDE_FOUNTAINS.map((p, i) => (
         <SideFountain key={i} position={[p[0], 0, p[1]]} delay={0.2 + i * 0.1} />

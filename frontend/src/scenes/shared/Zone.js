@@ -19,7 +19,7 @@ export function SceneReady({ onReady, shadows }) {
       scene.traverse((o) => {
         if (o.isMesh && !o.material?.transparent) {
           o.castShadow = !o.userData.noCast;
-          o.receiveShadow = !o.userData.noCast;
+          o.receiveShadow = !o.userData.noReceive;
         }
       });
     }

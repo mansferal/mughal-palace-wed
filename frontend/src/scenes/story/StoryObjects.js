@@ -111,8 +111,8 @@ export function InvitationArch({ position }) {
       <sprite ref={glow} position={[0, 3.8, 0.3]} scale={[9, 9, 1]}>
         <spriteMaterial map={m.glow} color="#ffcf7a" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
-      <Lantern position={[-3.4, 7.2, 0.9]} hang={1.2} seed={3} on={["invite", 0]} />
-      <Lantern position={[3.4, 7.2, 0.9]} hang={1.2} seed={4} on={["invite", 0]} />
+      <Lantern position={[-3.75, 7.2, 0.3]} hang={1.2} arm={-1} seed={3} on={["invite", 0]} />
+      <Lantern position={[3.75, 7.2, 0.3]} hang={1.2} arm={1} seed={4} on={["invite", 0]} />
     </group>
   );
 }

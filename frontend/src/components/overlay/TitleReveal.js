@@ -68,6 +68,9 @@ export const TitleReveal = forwardRef(function TitleReveal({ mode }, ref) {
         variants={{ show: { transition: { staggerChildren: 0.2 } }, hidden: {} }}
         className="text-center"
       >
+        <Line className="font-serif-c italic text-sm sm:text-base text-[#F1E9D2]/90 mb-3 max-w-[20rem] sm:max-w-md mx-auto leading-snug" testId="title-invite-message">
+          {COUPLE.inviteMessage}
+        </Line>
         <Ornament />
         <Name text={COUPLE.groom} testId="title-groom" />
         <Line className="font-script text-[#F2DE9C] text-4xl sm:text-5xl my-1" testId="title-amp">
@@ -78,11 +81,9 @@ export const TitleReveal = forwardRef(function TitleReveal({ mode }, ref) {
         <Line className="font-display text-[11px] sm:text-sm tracking-[0.16em] sm:tracking-[0.36em] uppercase text-[#F1E9D2] mt-4 whitespace-nowrap" testId="title-promise">
           {COUPLE.promise}
         </Line>
-        {COUPLE.dateLine && (
-          <Line className="font-serif-c italic mt-3 text-xl sm:text-2xl text-[#F2DE9C]" testId="title-date">
-            {COUPLE.dateLine}
-          </Line>
-        )}
+        <Line className="font-display mt-4 text-2xl sm:text-3xl tracking-[0.22em] uppercase text-[#F2DE9C]" testId="title-date">
+          {COUPLE.dateLine}
+        </Line>
       </motion.h1>
     </div>
     </>

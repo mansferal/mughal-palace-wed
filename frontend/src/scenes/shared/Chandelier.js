@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { chandelierBody } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { experience, gateValue } from "@/experience/store";
+import { Chain } from "./Ornaments";
 
 const RINGS = [
   { r: 0.95, y: 0, candles: 12 },
@@ -36,10 +37,10 @@ function geos(hi) {
   });
   shared = {
     body: chandelierBody(),
-    ring: new THREE.TorusGeometry(1, 0.03, 6, 40),
-    candle: new THREE.CylinderGeometry(0.025, 0.025, 0.16, 6),
-    flame: new THREE.SphereGeometry(0.04, 6, 5),
-    crystal: new THREE.OctahedronGeometry(0.05, 0),
+    ring: new THREE.TorusGeometry(1, 0.03, 12, 96),
+    candle: new THREE.CylinderGeometry(0.025, 0.025, 0.16, 16),
+    flame: new THREE.SphereGeometry(0.04, 12, 10),
+    crystal: new THREE.OctahedronGeometry(0.05, 1),
     candles, flames, crystals,
   };
   return shared;
@@ -59,23 +60,28 @@ export function Chandelier({ position, drop = 2, quality, scale = 1, on }) {
   const g = useMemo(() => geos(quality === "high"), [quality]);
   const group = useRef();
   const glow = useRef();
+  const flames = useRef();
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    group.current.rotation.y = Math.sin(t * 0.15 + position[2]) * 0.15;
-    glow.current.material.opacity = 0.75 * experience.intro.light * gateValue(on) * (0.92 + 0.08 * Math.sin(t * 5 + position[2]));
+    group.current.rotation.y = Math.sin(t * 0.15 + position[2]) * 0.06;
+    const lit = experience.intro.light * gateValue(on);
+    glow.current.material.opacity = 0.75 * lit * (0.92 + 0.08 * Math.sin(t * 5 + position[2]));
+    flames.current.visible = lit > 0.03;
   });
   return (
     <group position={position} scale={scale}>
-      <mesh position={[0, drop / 2 + 0.95, 0]} material={m.gold}>
-        <cylinderGeometry args={[0.018, 0.018, drop, 4]} />
-      </mesh>
+      <group position={[0, 0.95, 0]}>
+        <Chain length={drop} />
+      </group>
       <group ref={group}>
-        <mesh geometry={g.body} material={m.gold} />
+        <mesh geometry={g.body} material={m.gold} castShadow />
         {RINGS.map(({ r, y }) => (
           <mesh key={r} geometry={g.ring} material={m.gold} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[r, r, 1]} />
         ))}
         <Inst geo={g.candle} material={m.marble} matrices={g.candles} />
-        <Inst geo={g.flame} material={m.flame} matrices={g.flames} />
+        <group ref={flames}>
+          <Inst geo={g.flame} material={m.flame} matrices={g.flames} />
+        </group>
         <Inst geo={g.crystal} material={m.crystal} matrices={g.crystals} />
         <sprite ref={glow} position={[0, 0.2, 0]} scale={[3.6, 3.6, 1]}>
           <spriteMaterial map={m.glow} color="#ffbe5c" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />

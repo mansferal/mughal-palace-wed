@@ -16,7 +16,30 @@ function leafGeometry() {
   s.lineTo(hx, 0);
   half.slice().reverse().forEach((p) => s.lineTo(p.x + hx, p.y));
   s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
+  return new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 3, curveSegments: 32 });
+}
+
+// Raised carved panel set in a brass frame.
+function Panel({ x, y, w, h, z = 0.19 }) {
+  const m = getMaterials();
+  const f = 0.05;
+  return (
+    <group position={[x, y, z]}>
+      <mesh material={m.door} castShadow>
+        <boxGeometry args={[w, h, 0.06]} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={`v${s}`} position={[s * (w / 2 + f / 2), 0, 0.02]} material={m.gold}>
+          <boxGeometry args={[f, h + f * 2, 0.08]} />
+        </mesh>
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={`h${s}`} position={[0, s * (h / 2 + f / 2), 0.02]} material={m.gold}>
+          <boxGeometry args={[w + f * 2, f, 0.08]} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 function Studs() {
@@ -31,7 +54,7 @@ function Studs() {
     for (let y = 0.6; y < 4.2; y += 0.42) out.push([0.14, y], [hx - 0.14, y]);
     return out;
   }, []);
-  const geo = useMemo(() => new THREE.SphereGeometry(0.045, 8, 6), []);
+  const geo = useMemo(() => new THREE.SphereGeometry(0.045, 16, 12), []);
   useLayoutEffect(() => {
     const o = new THREE.Object3D();
     pts.forEach(([x, y], i) => {
@@ -54,21 +77,20 @@ function Leaf({ geo, mirror, progress }) {
   return (
     <group ref={pivot} position={[mirror ? hx : -hx, 0, DOOR_Z]}>
       <group scale={[mirror ? -1 : 1, 1, 1]}>
-        <mesh geometry={geo} material={m.door} />
-        <mesh position={[hx / 2, 1.25, 0.19]} material={m.emerald}>
-          <boxGeometry args={[hx - 0.45, 1.5, 0.05]} />
-        </mesh>
-        <mesh position={[hx / 2, 3.2, 0.19]} material={m.emerald}>
-          <boxGeometry args={[hx - 0.45, 1.8, 0.05]} />
-        </mesh>
-        <mesh position={[hx / 2, 5.3, 0.2]} material={m.emerald}>
-          <circleGeometry args={[0.3, 20]} />
+        <mesh geometry={geo} material={m.wood} castShadow receiveShadow />
+        <Panel x={hx / 2} y={1.25} w={hx - 0.5} h={1.5} />
+        <Panel x={hx / 2} y={3.2} w={hx - 0.5} h={1.8} />
+        <mesh position={[hx / 2, 5.3, 0.2]} material={m.door}>
+          <circleGeometry args={[0.3, 48]} />
         </mesh>
         <mesh position={[hx / 2, 5.3, 0.2]} material={m.gold}>
-          <torusGeometry args={[0.32, 0.04, 6, 24]} />
+          <torusGeometry args={[0.32, 0.04, 12, 64]} />
         </mesh>
-        <mesh position={[hx - 0.3, 2.65, 0.24]} material={m.gold}>
-          <torusGeometry args={[0.15, 0.025, 6, 20]} />
+        <mesh position={[hx - 0.3, 2.65, 0.24]} material={m.gold} castShadow>
+          <torusGeometry args={[0.15, 0.025, 12, 40]} />
+        </mesh>
+        <mesh position={[hx - 0.3, 2.8, 0.22]} material={m.gold}>
+          <cylinderGeometry args={[0.06, 0.06, 0.05, 24]} />
         </mesh>
         <Studs />
       </group>

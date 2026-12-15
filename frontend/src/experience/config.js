@@ -5,6 +5,7 @@ export const COUPLE = {
   dateLine: "March 2027",
   story: "The Palace of Two Lights",
   promise: "A Promise. A Covenant. A Lifetime.",
+  inviteMessage: "Together with their families, joyfully request the honour of your presence at their Nikah",
   brand: "Darbar-e-Noor",
 };
 
@@ -25,12 +26,4 @@ export const JOURNEY = [
 ];
 
 // Future stages register their scene + overlay here.
-export const CHAPTERS = [
-  { id: "entrance", numeral: "I", title: "The Palace of Two Lights", ready: true },
-  { id: "story", numeral: "II", title: "Our Story, by His Grace" },
-  { id: "events", numeral: "III", title: "The Celebrations" },
-  { id: "rsvp", numeral: "IV", title: "Your Presence (RSVP)" },
-  { id: "venue", numeral: "V", title: "Finding the Palace" },
-];
-
 export const ENTRANCE_SCROLL_VH = 1500;

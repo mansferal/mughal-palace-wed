@@ -283,6 +283,99 @@ export function grassTexture(s = 256) {
   return finish(c);
 }
 
+// Height (canvas luminance) -> tangent-space normal map: turns painted patterns into carved relief.
+export function reliefNormal(src, strength = 2.5, blur = 1.5) {
+  const w = src.width, h = src.height;
+  const tmp = canvas(w, h), tg = tmp.getContext("2d");
+  tg.filter = `blur(${blur}px)`;
+  tg.drawImage(src, 0, 0);
+  const d = tg.getImageData(0, 0, w, h).data;
+  const lum = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) lum[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255;
+  const out = canvas(w, h), og = out.getContext("2d");
+  const img = og.createImageData(w, h);
+  const at = (x, y) => lum[((y + h) % h) * w + ((x + w) % w)];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
+      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const len = Math.hypot(dx, dy, 1);
+      const i = (y * w + x) * 4;
+      img.data[i] = (-dx / len * 0.5 + 0.5) * 255;
+      img.data[i + 1] = (dy / len * 0.5 + 0.5) * 255;
+      img.data[i + 2] = (1 / len * 0.5 + 0.5) * 255;
+      img.data[i + 3] = 255;
+    }
+  og.putImageData(img, 0, 0);
+  return finish(out, { srgb: false });
+}
+
+// White-on-white Mughal stone carving (height map): a mirror-symmetric flowering plant (gul-dan)
+// with paired leaves and buds in a cusped frame, as on the Taj Mahal dado panels.
+export function arabesqueCanvas(s = 512, seed = 31) {
+  const c = canvas(s), g = c.getContext("2d"), r = rng(seed);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, s, s);
+  g.strokeStyle = "#fff";
+  g.fillStyle = "#fff";
+  g.lineCap = "round";
+  const q = s / 2;
+  const leaf = (x, y, len, wid, ang) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(len * 0.5, -wid, len, 0);
+    g.quadraticCurveTo(len * 0.5, wid, 0, 0);
+    g.fill();
+    g.restore();
+  };
+  for (let qx = 0; qx < 2; qx++)
+    for (let qy = 0; qy < 2; qy++) {
+      g.save();
+      g.translate(qx * q + q / 2, qy * q + q * 0.92);
+      // stem
+      g.lineWidth = s * 0.012;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(0, -q * 0.62);
+      g.stroke();
+      // mirrored leaf pairs and curling side stems
+      for (let l = 0; l < 4; l++) {
+        const y = -q * (0.12 + l * 0.13);
+        const len = q * (0.2 - l * 0.025) * (0.95 + r() * 0.1);
+        [-1, 1].forEach((d) => {
+          leaf(0, y, len, q * 0.04, d > 0 ? -0.55 - l * 0.08 : Math.PI + 0.55 + l * 0.08);
+          if (l === 1) {
+            g.lineWidth = s * 0.006;
+            g.beginPath();
+            g.moveTo(0, y);
+            g.bezierCurveTo(d * q * 0.15, y - q * 0.02, d * q * 0.28, y - q * 0.12, d * q * 0.22, y - q * 0.22);
+            g.stroke();
+            g.beginPath();
+            g.arc(d * q * 0.22, y - q * 0.25, q * 0.035, 0, Math.PI * 2);
+            g.fill();
+          }
+        });
+      }
+      // crowning blossom: fan of petals symmetric about the stem
+      for (let p = -3; p <= 3; p++) leaf(0, -q * 0.62, q * 0.14, q * 0.035, -Math.PI / 2 + p * 0.32);
+      g.beginPath();
+      g.arc(0, -q * 0.62, q * 0.03, 0, Math.PI * 2);
+      g.fill();
+      // base: small vase
+      g.beginPath();
+      g.ellipse(0, -q * 0.02, q * 0.09, q * 0.05, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      // cusped frame
+      g.lineWidth = s * 0.008;
+      g.strokeRect(qx * q + s * 0.012, qy * q + s * 0.012, q - s * 0.024, q - s * 0.024);
+    }
+  return c;
+}
+
 export function dadoTexture() {
   const w = 256, h = 640, c = canvas(w, h), g = c.getContext("2d");
   paintMarble(g, Math.max(w, h), rng(3), "#f1e8d6");

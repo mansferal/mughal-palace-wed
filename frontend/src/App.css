@@ -53,6 +53,9 @@ body { color: var(--ivory); overscroll-behavior: none; }
   background: radial-gradient(ellipse at 50% 55%, rgba(3, 20, 14, 0.72) 0%, rgba(3, 20, 14, 0.4) 45%, transparent 72%);
 }
 .title-wrap.is-on::before { opacity: 1; }
+@media (max-height: 560px) {
+  .title-wrap > h1 { transform: scale(0.72); transform-origin: center; }
+}
 
 .glass-pill {
   background: rgba(5, 29, 20, 0.72);

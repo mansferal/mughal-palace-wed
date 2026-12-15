@@ -43,10 +43,10 @@ function Palace({ quality }) {
       <Zone maxZ={30} minZ={-80}>
         <Forecourt quality={quality} />
       </Zone>
-      <Zone maxZ={-2} minZ={-114}>
+      <Zone maxZ={6} minZ={-114}>
         <Courtyard quality={quality} />
       </Zone>
-      <Zone maxZ={-46}>
+      <Zone maxZ={-22}>
         <group position={[0, 0, HALL_Z]}>
           <Corridor quality={quality} />
         </group>
@@ -92,7 +92,7 @@ export default function EntranceScene({ quality, active, onError, onReady }) {
       {hi && (
         <EffectComposer multisampling={0} disableNormalPass>
           {aoOn && <N8AO halfRes aoRadius={1.4} intensity={2.2} distanceFalloff={1.2} />}
-          <Bloom mipmapBlur intensity={0.4} luminanceThreshold={0.9} luminanceSmoothing={0.15} radius={0.6} />
+          <Bloom mipmapBlur intensity={0.28} luminanceThreshold={0.95} luminanceSmoothing={0.12} radius={0.55} />
           <DepthOfField target={focusTarget} focalLength={0.18} bokehScale={1.1} height={540} />
           <Vignette eskil={false} offset={0.25} darkness={0.75} />
         </EffectComposer>

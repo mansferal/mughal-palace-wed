@@ -4,10 +4,14 @@ import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import { experience } from "@/experience/store";
 import { getMaterials } from "@/three/materials";
+import { tickWater } from "@/three/pbr";
 import { MOON_LIGHT_POS } from "@/scenes/shared/Sky";
+
+const HDRI = `${process.env.PUBLIC_URL || ""}/tex/moonlit_golf_1k.hdr`;
 
 const warm = new THREE.Color("#6b4a22");
 const cool = new THREE.Color("#2a3d66");
+const moonOffset = MOON_LIGHT_POS.clone().normalize().multiplyScalar(90);
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -22,28 +26,34 @@ export function Atmosphere({ quality }) {
     o.position.set(0, 4, -2);
     return o;
   }, []);
-  useFrame(({ gl, scene, camera }) => {
+  useFrame(({ gl, scene, camera, clock }) => {
+    tickWater(clock.elapsedTime);
+    const ahead = camera.position.z - 18;
+    rim.current.target.position.set(camera.position.x, 0, ahead);
+    rim.current.position.set(camera.position.x, 0, ahead).add(moonOffset);
+    rim.current.target.updateMatrixWorld();
     const L = experience.intro.light, D = experience.intro.doors;
     const z = camera.position.z;
     const hall = smooth(-84, -92, z);
     const aw = experience.story.awaken;
     amb.current.color.copy(cool).lerp(warm, hall * 0.8 + aw * 0.25);
-    amb.current.intensity = 0.16 + 0.12 * L + hall * 0.25 + aw * 0.08;
-    hemi.current.intensity = 0.32 + 0.18 * L + aw * 0.2;
+    amb.current.intensity = 0.12 + 0.1 * L + hall * 0.4 + aw * 0.08;
+    hemi.current.intensity = (0.62 + 0.15 * L + aw * 0.2) * (1 - hall * 0.55);
     key.current.intensity = 2.0 * L * (1 - smooth(-4, -14, z));
-    rim.current.intensity = 0.55 * (1 - hall * 0.6);
+    rim.current.intensity = 0.85 * (1 - hall * 0.6);
     spill.current.material.opacity = 0.6 * D * (1 - smooth(4, -2, z));
     scene.environmentIntensity = 0.22 + 0.4 * L + hall * 0.2;
     scene.fog.near = 34 - hall * 12;
     scene.fog.far = 130 - hall * 50;
-    gl.toneMappingExposure = 0.78 + 0.3 * L;
+    gl.toneMappingExposure = 0.78 + 0.3 * L + hall * 0.08;
   });
   return (
     <>
       <color attach="background" args={["#0b1834"]} />
       <fog attach="fog" args={["#101d38", 34, 130]} />
       <ambientLight ref={amb} color="#2a3d66" />
-      <hemisphereLight ref={hemi} args={["#3a5488", "#20160c"]} />
+      <hemisphereLight ref={hemi} args={["#6a86c4", "#2a1d10"]} />
+      <directionalLight color="#9fb4e0" intensity={0.42} position={[-40, 35, 70]} />
       <primitive object={target} />
       <spotLight
         ref={key}
@@ -60,13 +70,28 @@ export function Atmosphere({ quality }) {
         shadow-camera-near={6}
         shadow-camera-far={48}
       />
-      <directionalLight ref={rim} color="#9db7e6" position={MOON_LIGHT_POS.toArray()} />
-      <Environment resolution={hi ? 128 : 64} frames={1}>
-        <Lightformer form="rect" intensity={1.8} color="#ffc677" position={[0, 6, 10]} scale={[14, 5, 1]} />
-        <Lightformer form="rect" intensity={1.0} color="#2a4a86" position={[-10, 4, 0]} rotation-y={Math.PI / 2} scale={[12, 8, 1]} />
-        <Lightformer form="rect" intensity={1.0} color="#2a4a86" position={[10, 4, 0]} rotation-y={-Math.PI / 2} scale={[12, 8, 1]} />
-        <Lightformer form="rect" intensity={0.8} color="#1f6b4a" position={[0, 8, -10]} scale={[16, 6, 1]} />
-        <Lightformer form="ring" intensity={2.4} color="#ffe2a8" position={[0, 10, -6]} scale={4} />
+      <directionalLight
+        ref={rim}
+        color="#9db7e6"
+        position={MOON_LIGHT_POS.toArray()}
+        castShadow={hi}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.05}
+        shadow-radius={6}
+        shadow-camera-left={-40}
+        shadow-camera-right={40}
+        shadow-camera-top={40}
+        shadow-camera-bottom={-40}
+        shadow-camera-near={1}
+        shadow-camera-far={260}
+      />
+      <Environment resolution={hi ? 256 : 128} frames={1} files={HDRI}>
+        <Lightformer form="rect" intensity={1.2} color="#ffc677" position={[0, 6, 10]} scale={[14, 5, 1]} />
+        <Lightformer form="rect" intensity={0.7} color="#2a4a86" position={[-10, 4, 0]} rotation-y={Math.PI / 2} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={0.7} color="#2a4a86" position={[10, 4, 0]} rotation-y={-Math.PI / 2} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={0.5} color="#1f6b4a" position={[0, 8, -10]} scale={[16, 6, 1]} />
+        <Lightformer form="ring" intensity={1.3} color="#ffe2a8" position={[0, 10, -6]} scale={4} />
       </Environment>
       <mesh ref={spill} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.47, 0.6]}>
         <planeGeometry args={[6.5, 7]} />

@@ -2,11 +2,12 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MeshReflectorMaterial, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
-import { onionDome, fountainPedestal } from "@/three/geometry";
+import { fountainPedestal } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { floorTexture } from "@/three/textures";
 import { experience } from "@/experience/store";
 import { ArcadeWall } from "@/scenes/shared/Arcade";
+import { Chhatri } from "@/scenes/shared/Ornaments";
 import { Lantern } from "@/scenes/entrance/Lanterns";
 import { CenterFacade, DOOR_Z } from "@/scenes/entrance/Facade";
 import { Doors } from "@/scenes/entrance/Doors";
@@ -55,52 +56,25 @@ export function Approach({ quality }) {
   );
 }
 
-function Chhatri({ position, scale = 1 }) {
-  const m = getMaterials();
-  const dome = useMemo(() => onionDome(0.8, 40), []);
-  return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 0.1, 0]} material={m.marble}>
-        <cylinderGeometry args={[1.05, 1.1, 0.2, 24]} />
-      </mesh>
-      {[0, 1, 2, 3, 4, 5].map((i) => {
-        const a = (i / 6) * Math.PI * 2;
-        return (
-          <mesh key={i} position={[Math.cos(a) * 0.82, 0.8, Math.sin(a) * 0.82]} material={m.marble}>
-            <cylinderGeometry args={[0.06, 0.07, 1.2, 10]} />
-          </mesh>
-        );
-      })}
-      <mesh position={[0, 1.45, 0]} material={m.marble}>
-        <cylinderGeometry args={[1.05, 0.95, 0.12, 24]} />
-      </mesh>
-      <mesh geometry={dome} position={[0, 1.5, 0]} material={m.marble} />
-      <mesh position={[0, 1.5 + 0.8 * 1.75 + 0.15, 0]} material={m.gold}>
-        <cylinderGeometry args={[0.02, 0.04, 0.4, 8]} />
-      </mesh>
-    </group>
-  );
-}
-
 function Pool({ quality }) {
   const m = getMaterials();
   const len = 27;
   return (
     <group position={[0, 0, -18.5]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} userData={{ noCast: true }}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} userData={{ noCast: true, noReceive: true }}>
         <planeGeometry args={[2.4, len]} />
         {quality === "high" ? (
           <MeshReflectorMaterial
-            resolution={512}
-            mirror={0.55}
-            mixBlur={0.8}
-            mixStrength={2.2}
-            blur={[120, 40]}
-            roughness={0.15}
-            metalness={0.4}
-            color="#20584a"
-            distortionMap={m.waterTex}
-            distortion={0.25}
+            resolution={1024}
+            mirror={0.75}
+            mixBlur={0.4}
+            mixStrength={3}
+            blur={[60, 20]}
+            roughness={0.06}
+            metalness={0.2}
+            color="#0d2a33"
+            distortionMap={m.waterNrm}
+            distortion={0.12}
             depthScale={0}
           />
         ) : (
@@ -108,8 +82,18 @@ function Pool({ quality }) {
         )}
       </mesh>
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 1.3, 0.1, 0]} material={m.marble}>
-          <boxGeometry args={[0.22, 0.2, len]} />
+        <group key={s}>
+          <mesh position={[s * 1.32, 0.12, 0]} material={m.marble} castShadow receiveShadow>
+            <boxGeometry args={[0.26, 0.24, len + 0.5]} />
+          </mesh>
+          <mesh position={[s * 1.75, 0.04, 0]} material={m.sandstone} receiveShadow>
+            <boxGeometry args={[0.6, 0.08, len + 0.5]} />
+          </mesh>
+        </group>
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={`e${s}`} position={[0, 0.12, s * (len / 2 + 0.13)]} material={m.marble} castShadow>
+          <boxGeometry args={[2.9, 0.24, 0.26]} />
         </mesh>
       ))}
       {[-1, 1].map((s) => (
@@ -120,7 +104,7 @@ function Pool({ quality }) {
       {[-9, -3, 3, 9].slice(0, quality === "high" ? 4 : 2).map((z) => (
         <group key={z} position={[0, 0, z]}>
           <mesh position={[0, 0.5, 0]} material={m.waterSheet}>
-            <cylinderGeometry args={[0.03, 0.08, 0.95, 10, 1, true]} />
+            <cylinderGeometry args={[0.025, 0.07, 0.95, 16, 1, true]} />
           </mesh>
           <Sparkles count={14} scale={[0.4, 1.2, 0.4]} position={[0, 0.9, 0]} size={2} speed={0.8} color="#e6f5ff" opacity={0.75} />
         </group>
@@ -150,7 +134,7 @@ function Galleries() {
             <planeGeometry args={[outer - inner, len]} />
           </mesh>
           {BAY_Z.map((z, i) => (
-            <Lantern key={z} position={[s * 9.25, 5.4, z]} hang={1.1} seed={i + s} color={PATH_COLORS[s]} on={["paths", (s < 0 ? 0 : 0.25) + i * 0.09]} />
+            <Lantern key={z} position={[s * 9.25, 5.4, z]} hang={height - 5.4} seed={i + s} color={PATH_COLORS[s]} on={["paths", (s < 0 ? 0 : 0.25) + i * 0.09]} />
           ))}
           <Chhatri position={[s * 9.25, height + 0.15, z0 - 0.8]} />
           <Chhatri position={[s * 9.25, height + 0.15, z0 - len + 0.8]} />
@@ -266,32 +250,4 @@ export function Skyline() {
       ))}
     </group>
   );
-}
-
-export function CypressRow({ spots }) {
-  const m = getMaterials();
-  const ref = useRef();
-  const geo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.05, 0.6, 3.8, 18, 6);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i) / 3.8 + 0.5;
-      const k = Math.sin(Math.min(1, y * 1.15) * Math.PI * 0.9 + 0.25) / Math.sin(0.25 + Math.PI * 0.45);
-      p.setX(i, p.getX(i) * k * 0.9);
-      p.setZ(i, p.getZ(i) * k * 0.9);
-    }
-    g.translate(0, 2.1, 0);
-    g.computeVertexNormals();
-    return g;
-  }, []);
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D();
-    spots.forEach(([x, z], i) => {
-      o.position.set(x, 0, z);
-      o.updateMatrix();
-      ref.current.setMatrixAt(i, o.matrix);
-    });
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, [spots]);
-  return <instancedMesh ref={ref} args={[geo, m.cypress, spots.length]} />;
 }

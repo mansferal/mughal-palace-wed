@@ -1,42 +1,25 @@
-import { useMemo, useLayoutEffect, useRef } from "react";
+import { useMemo } from "react";
 import * as THREE from "three";
 import { frameShape, archTube } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
-import { bandTexture } from "@/three/textures";
+import { bandTexture, reliefNormal } from "@/three/textures";
+import { Merlons, Chhajja, Guldasta, Spandrels, Muqarnas } from "@/scenes/shared/Ornaments";
 
 export const ARCH = { W: 12, H: 11, half: 2.7, spring: 5.0, rise: 3.6, depth: 1.4 };
 export const INNER = { half: 2.15, spring: 4.4, rise: 2.9, depth: 0.6 };
 export const APEX = ARCH.spring + ARCH.rise;
 export const DOOR_Z = -ARCH.depth - INNER.depth * 0.5 - 0.07;
 
-const extrude = (depth) => ({ depth, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1 });
+const extrude = (depth) => ({ depth, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 48 });
 
-export function Parapet({ width, y, z = 0.1, step = 0.62 }) {
+export function Parapet({ width, y, z = 0.1, step = 0.62, material }) {
   const m = getMaterials();
-  const count = Math.floor(width / step);
-  const box = useRef();
-  const tip = useRef();
-  const geos = useMemo(() => [new THREE.BoxGeometry(0.34, 0.34, 0.4), new THREE.ConeGeometry(0.2, 0.32, 4)], []);
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      const x = -width / 2 + step / 2 + i * step;
-      o.position.set(x, y + 0.17, z);
-      o.rotation.set(0, 0, 0);
-      o.updateMatrix();
-      box.current.setMatrixAt(i, o.matrix);
-      o.position.set(x, y + 0.5, z);
-      o.rotation.set(0, Math.PI / 4, 0);
-      o.updateMatrix();
-      tip.current.setMatrixAt(i, o.matrix);
-    }
-    box.current.instanceMatrix.needsUpdate = true;
-    tip.current.instanceMatrix.needsUpdate = true;
-  }, [count, width, y, z, step]);
   return (
     <group>
-      <instancedMesh ref={box} args={[geos[0], m.marble, count]} />
-      <instancedMesh ref={tip} args={[geos[1], m.gold, count]} />
+      <mesh position={[0, y + 0.06, z]} material={material || m.marble} castShadow receiveShadow>
+        <boxGeometry args={[width, 0.12, 0.5]} />
+      </mesh>
+      <Merlons width={width} y={y + 0.12} z={z} step={step} material={material} />
     </group>
   );
 }
@@ -45,7 +28,9 @@ function Band({ length, position, rotation = [0, 0, 0] }) {
   const mat = useMemo(() => {
     const t = bandTexture();
     t.repeat.set(Math.max(1, Math.round(length / 4.2)), 1);
-    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.35, metalness: 0.2 });
+    const n = reliefNormal(t.image, 2.4, 1.2);
+    n.repeat.copy(t.repeat);
+    return new THREE.MeshStandardMaterial({ map: t, normalMap: n, roughness: 0.38, metalness: 0.15 });
   }, [length]);
   return (
     <mesh position={position} rotation={rotation} material={mat}>
@@ -59,13 +44,13 @@ function Rosette({ position, scale = 1 }) {
   return (
     <group position={position} scale={scale}>
       <mesh material={m.emerald}>
-        <circleGeometry args={[0.36, 24]} />
+        <circleGeometry args={[0.36, 48]} />
       </mesh>
       <mesh material={m.gold}>
-        <torusGeometry args={[0.38, 0.045, 6, 32]} />
+        <torusGeometry args={[0.38, 0.045, 12, 64]} />
       </mesh>
       <mesh material={m.gold} position={[0, 0, 0.04]}>
-        <sphereGeometry args={[0.1, 12, 8]} />
+        <sphereGeometry args={[0.1, 24, 16]} />
       </mesh>
     </group>
   );
@@ -75,7 +60,7 @@ function Alfiz() {
   const m = getMaterials();
   const ax = ARCH.half + 1.5, top = APEX + 0.9;
   return (
-    <group position={[0, 0, 0.36]}>
+    <group position={[0, 0, 0.38]}>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * ax, top / 2 + 0.15, 0]} material={m.gold}>
           <boxGeometry args={[0.08, top - 0.3, 0.06]} />
@@ -93,8 +78,9 @@ function Alfiz() {
           <planeGeometry args={[1.15, 3.6]} />
         </mesh>
       ))}
-      <Rosette position={[-(ARCH.half + 0.75), APEX - 0.55, 0]} />
-      <Rosette position={[ARCH.half + 0.75, APEX - 0.55, 0]} />
+      <Spandrels ax={ax - 0.06} top={top - 0.06} half={3.0} spring={ARCH.spring} rise={4.0} z={-0.004} />
+      <Rosette position={[-(ARCH.half + 0.75), APEX - 0.55, 0.01]} />
+      <Rosette position={[ARCH.half + 0.75, APEX - 0.55, 0.01]} />
     </group>
   );
 }
@@ -114,17 +100,30 @@ export function CenterFacade() {
       trimCusp: archTube(ARCH.half - 0.02, ARCH.spring, ARCH.rise, { cusps: 7, depth: 0.24, radius: 0.055, z: 0.06 }),
       trimOuter: archTube(3.0, ARCH.spring, 4.0, { radius: 0.05, z: 0.37 }),
       trimInner: archTube(INNER.half - 0.01, INNER.spring, INNER.rise, { radius: 0.05, z: 0.06 }),
+      step: archTube(3.0 + 0.16, ARCH.spring, 4.0 + 0.16, { radius: 0.11, z: 0.4 }),
+      mid: archTube(ARCH.half - 0.05, ARCH.spring, ARCH.rise - 0.04, { cusps: 7, depth: 0.22, radius: 0.08, z: -0.7 }),
     };
   }, []);
   return (
     <group>
-      <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} />
-      <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} />
-      <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} />
+      <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} castShadow receiveShadow />
+      <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} castShadow receiveShadow />
+      <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} receiveShadow />
       <mesh geometry={g.trimCusp} material={m.gold} />
       <mesh geometry={g.trimOuter} material={m.gold} />
+      <mesh geometry={g.step} material={m.marble} castShadow />
+      <mesh geometry={g.mid} material={m.marble} />
       <mesh geometry={g.trimInner} material={m.gold} position={[0, 0, -ARCH.depth]} />
+      <group position={[0, 0, -0.1]}>
+        <Muqarnas half={ARCH.half - 0.08} spring={ARCH.spring + 0.05} rise={ARCH.rise - 0.25} depth={1.25} />
+      </group>
       <Alfiz />
+      {[-1, 1].map((s) => (
+        <Guldasta key={s} position={[s * 4.95, 0.35, 0.42]} h={ARCH.H + 0.9} r={0.17} />
+      ))}
+      <group position={[-ARCH.W / 2, 0, 0.38]}>
+        <Chhajja length={ARCH.W} y={ARCH.H - 0.62} depth={0.8} spacing={0.9} />
+      </group>
       <mesh position={[0, ARCH.H - 0.12, 0.05]} material={m.marble}>
         <boxGeometry args={[ARCH.W + 0.5, 0.26, 0.5]} />
       </mesh>
