@@ -6,11 +6,13 @@ gsap.ticker.lagSmoothing(0);
 
 export function useIntroTimeline({ curtainRef, setPhase, lenisRef, enabled }) {
   const tlRef = useRef();
+  const skippedRef = useRef(false);
 
   const play = useCallback(() => {
     const curtain = curtainRef.current;
     if (!curtain) return;
     tlRef.current?.kill();
+    skippedRef.current = false;
     const i = experience.intro;
     i.dolly = 0;
     setPhase("intro");
@@ -29,7 +31,7 @@ export function useIntroTimeline({ curtainRef, setPhase, lenisRef, enabled }) {
   }, [curtainRef, setPhase, lenisRef]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || skippedRef.current) return undefined;
     play();
     return () => {
       tlRef.current?.kill();
@@ -37,6 +39,7 @@ export function useIntroTimeline({ curtainRef, setPhase, lenisRef, enabled }) {
   }, [enabled, play]);
 
   const skip = useCallback(() => {
+    skippedRef.current = true;
     tlRef.current?.progress(1);
     Object.assign(experience.intro, { dolly: 1 });
     if (curtainRef.current) gsap.set(curtainRef.current, { autoAlpha: 0 });

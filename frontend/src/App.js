@@ -17,7 +17,8 @@ import { WebGLFallback } from "@/components/overlay/WebGLFallback";
 import { SceneBoundary } from "@/components/overlay/SceneBoundary";
 import { JourneyHUD } from "@/components/overlay/JourneyHUD";
 
-const EntranceScene = lazy(() => import("@/scenes/entrance/EntranceScene"));
+const scenePromise = import("@/scenes/entrance/EntranceScene");
+const EntranceScene = lazy(() => scenePromise);
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -50,8 +51,15 @@ function Experience({ onFail }) {
   const markReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 15000);
-    return () => clearTimeout(t);
+    let t;
+    let alive = true;
+    scenePromise.then(() => {
+      if (alive) t = setTimeout(() => setReady(true), 15000);
+    });
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
   }, []);
 
   const toggleAudio = () => {
