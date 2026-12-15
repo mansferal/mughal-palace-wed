@@ -59,6 +59,12 @@ export function Approach({ quality }) {
 function Pool({ quality }) {
   const m = getMaterials();
   const len = 27;
+  useFrame((_, dt) => {
+    if (quality === "high") {
+      m.waterNrm.offset.y = (m.waterNrm.offset.y + dt * 0.035) % 1;
+      m.waterNrm.offset.x = (m.waterNrm.offset.x + dt * 0.012) % 1;
+    }
+  });
   return (
     <group position={[0, 0, -18.5]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} userData={{ noCast: true, noReceive: true }}>
@@ -101,7 +107,7 @@ function Pool({ quality }) {
           <planeGeometry args={[5, len]} />
         </mesh>
       ))}
-      {[-9, -3, 3, 9].slice(0, quality === "high" ? 4 : 2).map((z) => (
+      {[-9, -3, 3, 9].map((z) => (
         <group key={z} position={[0, 0, z]}>
           <mesh position={[0, 0.5, 0]} material={m.waterSheet}>
             <cylinderGeometry args={[0.025, 0.07, 0.95, 16, 1, true]} />

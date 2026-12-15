@@ -126,7 +126,7 @@ export function Corridor({ quality }) {
       {HANG_Z.map((z, i) => (
         <Lantern key={z} position={[0, 7.2, z]} hang={APEX - 7.2} seed={i * 3.1} glowScale={2.2} on={["awaken", 0.7 + i * 0.1]} />
       ))}
-      <FloralSet strands={flora.strands} urns={flora.urns} perUrn={quality === "high" ? 90 : 60} seed={7} />
+      <FloralSet strands={flora.strands} urns={flora.urns} perUrn={90} seed={7} />
     </group>
   );
 }

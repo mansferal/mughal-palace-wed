@@ -57,7 +57,7 @@ function Inst({ geo, material, matrices }) {
 
 export function Chandelier({ position, drop = 2, quality, scale = 1, on }) {
   const m = getMaterials();
-  const g = useMemo(() => geos(quality === "high"), [quality]);
+  const g = useMemo(() => geos(true), []);
   const group = useRef();
   const glow = useRef();
   const flames = useRef();

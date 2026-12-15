@@ -115,7 +115,7 @@ function Streams() {
   return (
     <group>
       <mesh ref={(el) => (refs.current.l = el)} geometry={g.left} material={g.mat} position={[-14, 0.05, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
-      <mesh ref={(el) => (refs.current.r = el)} geometry={g.right} material={g.mat} position={[14, 0.05, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh ref={(el) => (refs.current.r = el)} geometry={g.right} material={m.streamR} position={[14, 0.05, FZ]} rotation={[-Math.PI / 2, 0, 0]} />
       {[-1, 1].map((s) => (
         <group key={s} position={[s * 14.6, 1.5, FZ]}>
           <mesh geometry={g.lotus} rotation={[0, 0, s * Math.PI / 2]} material={m.gold} />
@@ -203,7 +203,7 @@ export function Courtyard({ quality }) {
       {STANDS.map(([x, z], i) => (
         <Stand key={i} x={x} z={z} seed={i * 1.9} on={["awaken", 0.05 + i * 0.07]} />
       ))}
-      <FloralSet urns={urns} perUrn={quality === "high" ? 110 : 70} seed={11} />
+      <FloralSet urns={urns} perUrn={110} seed={11} />
       <group scale={1.35} position={[0, 0, -71.5]}>
         <Covenant position={[0, 0, 0]} />
       </group>

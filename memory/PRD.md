@@ -32,11 +32,13 @@ User choices: groom name "SHAHROZ ALI ARIFI"; soft ambient music generated in-br
 - 2026-12-14: Stage 1 3D entrance, intro, audio toggle, skip, quality tiers, fallback.
 - 2026-12-14: Continuous walkthrough — corridor, courtyard, chandeliers, fountains, journey HUD.
 - 2026-12-15: Seven-scene "Palace of Two Lights" story: sky-first opening with crescent, lantern ignition, two galleries, golden key + door, merging streams, covenant stand, sequential palace awakening, golden-arch invitation with final text + March 2027; skip-to-invitation; high-tier black-frame bug fixed (mirror floor excluded from shadow pass); DOF softened; invitation scrim only when shown.
+- 2026-12-15 (realism pass): CC0 Poly Haven PBR scans in /public/tex (marble_01, red_sandstone_wall, metal_plate, dark_wood, marble_tiles, water normals, moonlit_golf HDRI); world-space triplanar shader (three/pbr.js) with weathering (macro tone, rising damp, grime), lighter single-projection path on older devices (isOlderDevice); animated ripple water + falling-water shaders; carved relief normal maps (gul-dan spandrels, jali, dado, band). New ornament kit (scenes/shared/Ornaments.js): chhajja + brackets, lotus merlons, guldasta pinnacles, MughalDome (niched drum, lotus crowns, kalash), chhatris, fluted semi-dome hood, gilded chains. Red sandstone wings/galleries with white marble inlay; jali screens; carved Mughal columns; emerald carved doors with brass frames. Lobed 16-lobe fountain with ripples and spray; natural clumped cypresses + shrubs; garden borders; corner chhatris. Hall: 9.6 m walls under pointed vault (~13 m) with gilded ribs, ceiling roses, chandeliers/lanterns on chains; warm interior light shift. Camera: removed whip-pan at gateway→galleries and near look-targets at inner gate; zones widened to avoid pop-in. Closing section: "Coming soon" chapters removed; finished closing invitation card (message, names, promise, March 2027). Invitation overlay adds invitation message.
 
 ## Known limitations
 - Geometry is procedural (not scanned/photogrammetry assets); photoreal fidelity limited by mobile performance budget.
 - Sound effect cues (ignition/door/water) are synthesized ambience; not individually verified audibly.
 
 ## Backlog
+- Open review points: doors only open on scroll (not during auto intro); reduced-motion path for the camera journey; fallback (no-WebGL) page lacks invitation message and sound control.
 - P1: Event details cards (Nikah/Walima venue & time), RSVP (backend + DB).
 - P2: Venue navigation/map, custom music upload, gyroscope parallax, higher-fidelity hero textures.

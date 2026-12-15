@@ -40,7 +40,7 @@ function Palace({ quality }) {
         <Florals />
       </Zone>
       <Skyline />
-      <Zone maxZ={30} minZ={-80}>
+      <Zone maxZ={70} minZ={-80}>
         <Forecourt quality={quality} />
       </Zone>
       <Zone maxZ={6} minZ={-114}>
