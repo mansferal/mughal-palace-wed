@@ -14,18 +14,18 @@ const reveal = {
 const MARQUEE = ["Shahroz", "✦", "Afreen", "✦", "A Royal Union", "✦", "Bismillah", "✦"];
 
 export const ChapterTeaser = ({ onBack }) => (
-  <section data-testid="chapter-teaser" className="chapter relative z-10 overflow-hidden">
+  <section data-testid="chapter-teaser" className="chapter relative z-[35] overflow-hidden">
     <div className="relative mx-auto max-w-6xl px-6 sm:px-10 pt-28 sm:pt-40 pb-16">
       <motion.div {...reveal} className="flex items-start gap-5">
         <Monogram className="w-10 h-12 text-[#D4AF37] shrink-0 mt-2" />
         <div>
-          <p className="font-ui text-xs tracking-[0.45em] uppercase text-[#E5C158]/85">Chapter II · in the next stage</p>
+          <p className="font-ui text-xs tracking-[0.45em] uppercase text-[#E5C158]">Chapter IV · in the next stage</p>
           <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#FAF6EE] mt-4 leading-[1.05]">
-            The Palace <span className="gold-text">Corridors</span>
+            The Story <span className="gold-text">Continues</span>
           </h2>
           <p className="font-serif-c text-lg md:text-xl text-[#F1E9D2]/85 mt-6 max-w-xl leading-relaxed">
-            The golden doors are open. Beyond them, the story of {COUPLE.groom.split(" ")[0]} and {COUPLE.bride.split(" ")[0]} unfolds,
-            hall by hall.
+            You have walked through the gates, the grand corridor and the fountain courtyard. Next, the story of{" "}
+            {COUPLE.groom.split(" ")[0]} and {COUPLE.bride.split(" ")[0]} unfolds, hall by hall.
           </p>
         </div>
       </motion.div>
@@ -57,7 +57,9 @@ export const ChapterTeaser = ({ onBack }) => (
       </Marquee>
     </div>
     <div className="mx-auto max-w-6xl px-6 sm:px-10 py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-      <p className="font-serif-c italic text-[#F1E9D2]/80 text-base">With the blessings of our families — {COUPLE.dateLine}</p>
+      <p className="font-serif-c italic text-[#F1E9D2]/80 text-base">
+        With love and prayers{COUPLE.dateLine ? ` — ${COUPLE.dateLine}` : ""}
+      </p>
       <button data-testid="back-to-doors-button" onClick={onBack} className="glass-pill rounded-full px-5 py-2.5 font-ui text-xs tracking-[0.3em] uppercase text-[#E5C158] hover:text-[#FAF6EE] flex items-center gap-2">
         <ArrowUp className="w-4 h-4" /> Return to the doors
       </button>

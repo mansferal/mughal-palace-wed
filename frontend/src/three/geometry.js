@@ -54,9 +54,9 @@ export function archTube(half, spring, rise, { cusps = 0, depth = 0, radius = 0.
   return new THREE.TubeGeometry(curve, 260, radius, 5, false);
 }
 
-export function onionDome(R, segments = 28) {
+export function onionDome(R, segments = 48) {
   const pts = [];
-  const n = 26;
+  const n = 48;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const r = t < 0.55 ? R * (1 + 0.24 * Math.sin((Math.PI * t) / 0.55)) : R * Math.pow((1 - t) / 0.45, 1.7);
@@ -70,7 +70,7 @@ export function lanternBody() {
     [0.03, 0], [0.06, -0.06], [0.1, -0.13], [0.22, -0.3], [0.27, -0.48], [0.23, -0.66],
     [0.11, -0.78], [0.14, -0.83], [0.06, -0.92], [0.001, -1.0],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  return new THREE.LatheGeometry(prof, 12);
+  return new THREE.LatheGeometry(prof, 20);
 }
 
 export function urnBody() {
@@ -80,6 +80,40 @@ export function urnBody() {
   ].map(([r, y]) => new THREE.Vector2(r, y));
   return new THREE.LatheGeometry(prof, 16);
 }
+
+// Fluted (carved) column shaft.
+export function flutedColumn(rTop, rBot, h, flutes = 12) {
+  const g = new THREE.CylinderGeometry(rTop, rBot, h, flutes * 3, 1, true);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    const k = 1 - 0.08 * (0.5 + 0.5 * Math.cos(flutes * Math.atan2(z, x)));
+    p.setX(i, x * k);
+    p.setZ(i, z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const lathe = (prof, seg) => new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.001), y)), seg);
+
+export const balusterBase = (s = 1, seg = 12) =>
+  lathe([[0, 0], [1, 0], [1, 0.12], [0.82, 0.2], [0.95, 0.34], [0.7, 0.55], [0.6, 0.72], [0.62, 0.8], [0, 0.8]].map(([r, y]) => [r * s, y * s]), seg);
+
+export const capital = (s = 1, seg = 12) =>
+  lathe([[0, 0], [0.55, 0], [0.62, 0.12], [0.85, 0.3], [1, 0.42], [1, 0.5], [0, 0.5]].map(([r, y]) => [r * s, y * s]), seg);
+
+export const fountainPedestal = () =>
+  lathe([[0, 0], [0.9, 0], [0.9, 0.2], [0.55, 0.35], [0.4, 0.8], [0.32, 1.3], [0.45, 1.5], [0.25, 1.6], [0, 1.6]], 16);
+
+export const bowl = (R, d = 0.35) =>
+  lathe([[0, 0], [R * 0.25, 0], [R * 0.7, d * 0.4], [R, d], [R * 1.04, d * 1.1], [R * 0.96, d * 1.1], [R * 0.66, d * 0.55], [0, d * 0.5]], 20);
+
+export const lotusFinial = () =>
+  lathe([[0, 0], [0.2, 0], [0.26, 0.12], [0.16, 0.3], [0.06, 0.45], [0.02, 0.62], [0, 0.66]], 12);
+
+export const chandelierBody = () =>
+  lathe([[0, -0.5], [0.08, -0.42], [0.16, -0.2], [0.22, 0.05], [0.14, 0.3], [0.1, 0.6], [0.16, 0.8], [0.05, 0.95], [0, 1]], 12);
 
 export function swag(a, b, sag, n) {
   const pts = [];

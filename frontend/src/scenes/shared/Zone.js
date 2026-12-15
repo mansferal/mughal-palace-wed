@@ -1,0 +1,41 @@
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+
+// Hides a region when the camera is outside [minZ, maxZ] to save GPU on phones.
+export function Zone({ minZ = -Infinity, maxZ = Infinity, children }) {
+  const g = useRef();
+  useFrame(({ camera }) => {
+    const z = camera.position.z;
+    g.current.visible = z >= minZ && z <= maxZ;
+  });
+  return <group ref={g}>{children}</group>;
+}
+
+// Pre-compiles shaders, enables shadows on the high tier, then reports ready.
+export function SceneReady({ onReady, shadows }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    if (shadows) {
+      scene.traverse((o) => {
+        if (o.isMesh && !o.material?.transparent) {
+          o.castShadow = !o.userData.noCast;
+          o.receiveShadow = !o.userData.noCast;
+        }
+      });
+    }
+    try {
+      gl.compile(scene, camera);
+    } catch (e) {
+      console.warn(e);
+    }
+    let r2;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => onReady?.());
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+    };
+  }, [gl, scene, camera, onReady, shadows]);
+  return null;
+}

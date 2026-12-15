@@ -75,7 +75,7 @@ function Alfiz() {
   const m = getMaterials();
   const ax = ARCH.half + 1.5, top = APEX + 0.9;
   return (
-    <group position={[0, 0, 0.06]}>
+    <group position={[0, 0, 0.36]}>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * ax, top / 2 + 0.15, 0]} material={m.gold}>
           <boxGeometry args={[0.08, top - 0.3, 0.06]} />
@@ -89,7 +89,7 @@ function Alfiz() {
         <Band key={`b${s}`} length={top + 0.2} position={[s * (ax + 0.45), (top + 0.2) / 2 + 0.2, 0]} rotation={[0, 0, s * Math.PI / 2]} />
       ))}
       {[-1, 1].map((s) => (
-        <mesh key={`d${s}`} position={[s * (ARCH.half + 0.85), 2.45, 0]} material={m.dado}>
+        <mesh key={`d${s}`} position={[s * (ARCH.half + 0.95), 2.45, 0]} material={m.dado}>
           <planeGeometry args={[1.15, 3.6]} />
         </mesh>
       ))}
@@ -110,14 +110,16 @@ export function CenterFacade() {
     return {
       main,
       inner,
+      pishtaq: new THREE.ExtrudeGeometry(frameShape(9.9, 10.25, 3.0, ARCH.spring, 4.0), extrude(0.3)),
       trimCusp: archTube(ARCH.half - 0.02, ARCH.spring, ARCH.rise, { cusps: 7, depth: 0.24, radius: 0.055, z: 0.06 }),
-      trimOuter: archTube(ARCH.half + 0.45, ARCH.spring, ARCH.rise + 0.5, { radius: 0.04, z: 0.06 }),
+      trimOuter: archTube(3.0, ARCH.spring, 4.0, { radius: 0.05, z: 0.37 }),
       trimInner: archTube(INNER.half - 0.01, INNER.spring, INNER.rise, { radius: 0.05, z: 0.06 }),
     };
   }, []);
   return (
     <group>
       <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} />
+      <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} />
       <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} />
       <mesh geometry={g.trimCusp} material={m.gold} />
       <mesh geometry={g.trimOuter} material={m.gold} />

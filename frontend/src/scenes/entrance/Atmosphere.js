@@ -1,45 +1,81 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, Sparkles, Stars } from "@react-three/drei";
+import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import { experience } from "@/experience/store";
 import { getMaterials } from "@/three/materials";
+import { MOON_LIGHT_POS } from "@/scenes/shared/Sky";
+
+const warm = new THREE.Color("#6b4a22");
+const cool = new THREE.Color("#2a3d66");
+const smooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
 export function Atmosphere({ quality }) {
   const hi = quality === "high";
   const amb = useRef(), key = useRef(), rim = useRef(), hemi = useRef(), spill = useRef();
   const m = getMaterials();
-  useFrame(({ gl, scene }) => {
+  const target = useMemo(() => {
+    const o = new THREE.Object3D();
+    o.position.set(0, 4, -2);
+    return o;
+  }, []);
+  useFrame(({ gl, scene, camera }) => {
     const L = experience.intro.light, D = experience.intro.doors;
-    amb.current.intensity = 0.05 + 0.15 * L;
-    hemi.current.intensity = 0.06 + 0.22 * L;
-    key.current.intensity = 0.85 * L;
-    rim.current.intensity = 0.2 + 0.5 * L;
-    spill.current.material.opacity = 0.75 * D;
-    scene.environmentIntensity = 0.1 + 0.55 * L;
-    gl.toneMappingExposure = 0.45 + 0.5 * L;
+    const z = camera.position.z;
+    const hall = smooth(-84, -92, z);
+    const aw = experience.story.awaken;
+    amb.current.color.copy(cool).lerp(warm, hall * 0.8 + aw * 0.25);
+    amb.current.intensity = 0.16 + 0.12 * L + hall * 0.25 + aw * 0.08;
+    hemi.current.intensity = 0.32 + 0.18 * L + aw * 0.2;
+    key.current.intensity = 2.0 * L * (1 - smooth(-4, -14, z));
+    rim.current.intensity = 0.55 * (1 - hall * 0.6);
+    spill.current.material.opacity = 0.6 * D * (1 - smooth(4, -2, z));
+    scene.environmentIntensity = 0.22 + 0.4 * L + hall * 0.2;
+    scene.fog.near = 34 - hall * 12;
+    scene.fog.far = 130 - hall * 50;
+    gl.toneMappingExposure = 0.78 + 0.3 * L;
   });
   return (
     <>
-      <color attach="background" args={["#03140E"]} />
-      <fog attach="fog" args={["#03140E", 20, 52]} />
-      <ambientLight ref={amb} color="#2b5a44" />
-      <hemisphereLight ref={hemi} args={["#3d6e57", "#2a1a08"]} />
-      <directionalLight ref={key} color="#ffd59a" position={[4, 10, 16]} />
-      <directionalLight ref={rim} color="#86b8a0" position={[-10, 14, -8]} />
+      <color attach="background" args={["#0b1834"]} />
+      <fog attach="fog" args={["#101d38", 34, 130]} />
+      <ambientLight ref={amb} color="#2a3d66" />
+      <hemisphereLight ref={hemi} args={["#3a5488", "#20160c"]} />
+      <primitive object={target} />
+      <spotLight
+        ref={key}
+        color="#ffd59a"
+        position={[3, 12, 16]}
+        angle={0.6}
+        penumbra={0.75}
+        decay={0}
+        target={target}
+        castShadow={hi}
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+        shadow-camera-near={6}
+        shadow-camera-far={48}
+      />
+      <directionalLight ref={rim} color="#9db7e6" position={MOON_LIGHT_POS.toArray()} />
       <Environment resolution={hi ? 128 : 64} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#ffc677" position={[0, 6, 10]} scale={[14, 5, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#1f6b4a" position={[-10, 4, 0]} rotation-y={Math.PI / 2} scale={[12, 8, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#1f6b4a" position={[10, 4, 0]} rotation-y={-Math.PI / 2} scale={[12, 8, 1]} />
-        <Lightformer form="ring" intensity={3} color="#ffe2a8" position={[0, 10, -6]} scale={4} />
+        <Lightformer form="rect" intensity={1.8} color="#ffc677" position={[0, 6, 10]} scale={[14, 5, 1]} />
+        <Lightformer form="rect" intensity={1.0} color="#2a4a86" position={[-10, 4, 0]} rotation-y={Math.PI / 2} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={1.0} color="#2a4a86" position={[10, 4, 0]} rotation-y={-Math.PI / 2} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#1f6b4a" position={[0, 8, -10]} scale={[16, 6, 1]} />
+        <Lightformer form="ring" intensity={2.4} color="#ffe2a8" position={[0, 10, -6]} scale={4} />
       </Environment>
       <mesh ref={spill} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.47, 0.6]}>
         <planeGeometry args={[6.5, 7]} />
         <meshBasicMaterial map={m.glow} color="#ffbe5c" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
-      <Sparkles count={hi ? 260 : 110} scale={[18, 11, 12]} position={[0, 5.5, 3]} size={hi ? 3.2 : 4} speed={0.25} color="#f2de9c" opacity={0.85} noise={0.6} />
-      <Sparkles count={hi ? 90 : 40} scale={[4.5, 7, 5]} position={[0, 3.8, -1.5]} size={hi ? 4 : 5} speed={0.4} color="#ffd58a" opacity={0.9} />
-      <Stars radius={70} depth={25} count={hi ? 1600 : 600} factor={3} saturation={0} fade speed={0.4} />
+      <Sparkles count={hi ? 180 : 80} scale={[18, 10, 14]} position={[0, 5.5, 4]} size={hi ? 2.6 : 3.4} speed={0.2} color="#f2de9c" opacity={0.7} noise={0.6} />
+      <Sparkles count={hi ? 120 : 50} scale={[14, 6, 30]} position={[0, 3.8, -19]} size={hi ? 2.6 : 3.4} speed={0.25} color="#ffd58a" opacity={0.7} />
+      <Sparkles count={hi ? 140 : 60} scale={[28, 8, 48]} position={[0, 4.5, -61]} size={hi ? 2.8 : 3.8} speed={0.2} color="#f2de9c" opacity={0.65} />
+      <Sparkles count={hi ? 120 : 50} scale={[7, 6, 32]} position={[0, 4, -105]} size={hi ? 2.8 : 3.8} speed={0.25} color="#ffd58a" opacity={0.75} />
     </>
   );
 }

@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { MeshReflectorMaterial } from "@react-three/drei";
 import { floorTexture } from "@/three/textures";
 import { getMaterials } from "@/three/materials";
 
@@ -9,37 +8,22 @@ export function Ground({ quality }) {
   const m = getMaterials();
   const tex = useMemo(() => {
     const floor = floorTexture(quality === "high" ? 512 : 256);
-    floor.repeat.set(24, 24);
+    floor.repeat.set(36, 60);
     const top = floorTexture(quality === "high" ? 512 : 256);
-    top.repeat.set(17, 11);
+    top.repeat.set(20, 64);
     return { floor, top };
   }, [quality]);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 10]}>
-        <planeGeometry args={[60, 60]} />
-        {quality === "high" ? (
-          <MeshReflectorMaterial
-            map={tex.floor}
-            resolution={512}
-            mirror={0.35}
-            mixBlur={1.2}
-            mixStrength={1.6}
-            blur={[320, 90]}
-            roughness={0.32}
-            metalness={0.1}
-            depthScale={0}
-            color="#d8cdb6"
-          />
-        ) : (
-          <meshStandardMaterial map={tex.floor} roughness={0.22} metalness={0.15} color="#d8cdb6" />
-        )}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} userData={{ noCast: true }}>
+        <planeGeometry args={[90, 150]} />
+        <meshStandardMaterial map={tex.floor} roughness={0.42} metalness={0.05} color="#b9b3a4" />
       </mesh>
-      <mesh position={[0, PLINTH / 2, -9]} material={m.marbleDeep}>
-        <boxGeometry args={[34, PLINTH, 22]} />
+      <mesh position={[0, PLINTH / 2, -62]} material={m.marbleDeep}>
+        <boxGeometry args={[40, PLINTH, 128]} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLINTH + 0.002, -9]}>
-        <planeGeometry args={[34, 22]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLINTH + 0.002, -62]} userData={{ noCast: true }}>
+        <planeGeometry args={[40, 128]} />
         <meshStandardMaterial map={tex.top} roughness={0.25} metalness={0.1} color="#e9dfc9" />
       </mesh>
       <mesh position={[0, 0.15, 2.25]} material={m.marble}>

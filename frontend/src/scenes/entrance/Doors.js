@@ -44,12 +44,12 @@ function Studs() {
   return <instancedMesh ref={ref} args={[geo, m.gold, pts.length]} />;
 }
 
-function Leaf({ geo, mirror }) {
+function Leaf({ geo, mirror, progress }) {
   const m = getMaterials();
   const pivot = useRef();
   const hx = INNER.half;
   useFrame(() => {
-    pivot.current.rotation.y = (mirror ? -1 : 1) * OPEN * experience.intro.doors;
+    pivot.current.rotation.y = (mirror ? -1 : 1) * OPEN * progress();
   });
   return (
     <group ref={pivot} position={[mirror ? hx : -hx, 0, DOOR_Z]}>
@@ -76,61 +76,23 @@ function Leaf({ geo, mirror }) {
   );
 }
 
-export function Doors() {
+const introDoors = () => experience.intro.doors;
+
+export function Doors({ progress = introDoors }) {
   const geo = useMemo(leafGeometry, []);
   const m = getMaterials();
   const seam = useRef();
   useFrame(() => {
-    seam.current.material.opacity = experience.intro.light * (1 - experience.intro.doors);
+    seam.current.material.opacity = 0.9 * (1 - progress());
   });
   return (
     <group>
-      <Leaf geo={geo} />
-      <Leaf geo={geo} mirror />
+      <Leaf geo={geo} progress={progress} />
+      <Leaf geo={geo} mirror progress={progress} />
       <mesh ref={seam} position={[0, (INNER.spring + INNER.rise) / 2, DOOR_Z - 0.12]}>
         <planeGeometry args={[0.12, INNER.spring + INNER.rise]} />
         <meshBasicMaterial map={m.glow} color="#ffcf7a" transparent opacity={0} toneMapped={false} depthWrite={false} />
       </mesh>
-    </group>
-  );
-}
-
-export function Interior({ quality }) {
-  const m = getMaterials();
-  const light = useRef();
-  const back = useRef();
-  useFrame(() => {
-    const d = experience.intro.doors;
-    if (light.current) light.current.intensity = d * (quality === "high" ? 70 : 55) * (1 + experience.scroll * 0.6);
-    back.current.color.setScalar(0.15 + 0.85 * d);
-  });
-  return (
-    <group>
-      <mesh position={[0, 5.5, -15]}>
-        <planeGeometry args={[16, 12]} />
-        <meshBasicMaterial ref={back} map={m.interior} toneMapped={false} fog={false} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 4.6, 5, -8.5]} rotation={[0, -s * Math.PI / 2, 0]} material={m.marbleDeep}>
-          <planeGeometry args={[13, 10]} />
-        </mesh>
-      ))}
-      <mesh position={[0, 9.5, -8.5]} rotation={[Math.PI / 2, 0, 0]} material={m.marbleDeep}>
-        <planeGeometry args={[9.2, 13]} />
-      </mesh>
-      {[-5, -8.5, -12].map((z) =>
-        [-1, 1].map((s) => (
-          <group key={`${z}${s}`} position={[s * 3.3, 0, z]}>
-            <mesh position={[0, 3.6, 0]} material={m.marble}>
-              <cylinderGeometry args={[0.28, 0.32, 7.2, 8]} />
-            </mesh>
-            <mesh position={[0, 7.3, 0]} material={m.gold}>
-              <cylinderGeometry args={[0.42, 0.3, 0.3, 8]} />
-            </mesh>
-          </group>
-        ))
-      )}
-      <pointLight ref={light} position={[0, 4.2, -5]} color="#ffc46b" intensity={0} distance={22} decay={2} />
     </group>
   );
 }

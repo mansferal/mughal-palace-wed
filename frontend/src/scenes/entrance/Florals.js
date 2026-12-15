@@ -8,7 +8,7 @@ const LEAF_COLORS = ["#0b5a3a", "#127a4d", "#0e6b44", "#1c8a58", "#0a4a31"].map(
 const BLOSSOM_COLORS = ["#fff4e2", "#f2de9c", "#e5c158", "#fffaf0"].map((c) => new THREE.Color(c));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-function buildStrands() {
+export function buildEntranceStrands() {
   const h = ARCH.half, top = ARCH.H - 0.32;
   const s = [
     swag(V(-h + 0.2, 6.9, 0.3), V(h - 0.2, 6.9, 0.3), 1.1, 50),
@@ -23,8 +23,8 @@ function buildStrands() {
   return s;
 }
 
-function buildInstances() {
-  const r = rng(42);
+function buildInstances({ strands = [], urns = [], perUrn = 130, seed = 42 }) {
+  const r = rng(seed);
   const leaves = [], blossoms = [];
   const o = new THREE.Object3D();
   const addLeaf = (p, spread, sc) => {
@@ -43,19 +43,19 @@ function buildInstances() {
     o.updateMatrix();
     blossoms.push([o.matrix.clone(), BLOSSOM_COLORS[Math.floor(r() * BLOSSOM_COLORS.length)]]);
   };
-  buildStrands().forEach((pts) =>
+  strands.forEach((pts) =>
     pts.forEach((p, i) => {
       for (let k = 0; k < 3; k++) addLeaf(p, 0.16, 1);
       if (i % 3 === 0) addBlossom(p, 0.1, 1);
     })
   );
-  [-1, 1].forEach((side) => {
-    const c = V(side * 4.6, 1.75, 1.2);
-    for (let i = 0; i < 130; i++) {
+  urns.forEach(([ux, uz]) => {
+    const c = V(ux, 1.75, uz);
+    for (let i = 0; i < perUrn; i++) {
       const dir = V(r() - 0.5, r() * 0.9 - 0.1, r() - 0.5).normalize();
       addLeaf(c.clone().addScaledVector(dir, 0.25 + r() * 0.4), 0.05, 1.5);
     }
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < Math.round(perUrn / 6); i++) {
       const dir = V(r() - 0.5, r() * 0.8, r() - 0.5).normalize();
       addBlossom(c.clone().addScaledVector(dir, 0.55), 0.05, 1.6);
     }
@@ -76,26 +76,47 @@ function Instanced({ items, geo, material }) {
   return <instancedMesh ref={ref} args={[geo, material, items.length]} />;
 }
 
-export function Florals() {
+function UrnInstances({ urns, geo, base }) {
+  const items = useMemo(() => {
+    const o = new THREE.Object3D();
+    return urns.map(([x, z]) => {
+      o.position.set(x, base ? 0.15 : 0.3, z);
+      o.updateMatrix();
+      return [o.matrix.clone(), WHITE];
+    });
+  }, [urns, base]);
   const m = getMaterials();
-  const data = useMemo(buildInstances, []);
-  const geos = useMemo(() => {
-    const leaf = new THREE.SphereGeometry(1, 6, 4);
-    leaf.scale(0.05, 0.016, 0.1);
-    return { leaf, blossom: new THREE.IcosahedronGeometry(0.05, 0), urn: urnBody() };
-  }, []);
+  return <Instanced items={items} geo={geo} material={base ? m.marble : m.goldAntique} />;
+}
+
+const WHITE = new THREE.Color("#ffffff");
+let floralGeos;
+const getGeos = () => {
+  if (floralGeos) return floralGeos;
+  const leaf = new THREE.SphereGeometry(1, 6, 4);
+  leaf.scale(0.05, 0.016, 0.1);
+  floralGeos = { leaf, blossom: new THREE.IcosahedronGeometry(0.05, 0), urn: urnBody(), base: new THREE.BoxGeometry(0.95, 0.3, 0.95) };
+  return floralGeos;
+};
+
+// Emerald garlands and gold urns of foliage; one draw call per element type.
+export function FloralSet({ strands, urns = [], perUrn, seed }) {
+  const m = getMaterials();
+  const geos = getGeos();
+  const data = useMemo(() => buildInstances({ strands, urns, perUrn, seed }), [strands, urns, perUrn, seed]);
   return (
     <group>
       <Instanced items={data.leaves} geo={geos.leaf} material={m.leaf} />
       <Instanced items={data.blossoms} geo={geos.blossom} material={m.blossom} />
-      {[-1, 1].map((s) => (
-        <group key={s} position={[s * 4.6, 0, 1.2]}>
-          <mesh position={[0, 0.15, 0]} material={m.marble}>
-            <boxGeometry args={[0.95, 0.3, 0.95]} />
-          </mesh>
-          <mesh geometry={geos.urn} position={[0, 0.3, 0]} material={m.goldAntique} />
-        </group>
-      ))}
+      {urns.length > 0 && <UrnInstances urns={urns} geo={geos.urn} />}
+      {urns.length > 0 && <UrnInstances urns={urns} geo={geos.base} base />}
     </group>
   );
+}
+
+const ENTRANCE_URNS = [[-4.6, 1.2], [4.6, 1.2]];
+
+export function Florals() {
+  const strands = useMemo(buildEntranceStrands, []);
+  return <FloralSet strands={strands} urns={ENTRANCE_URNS} />;
 }

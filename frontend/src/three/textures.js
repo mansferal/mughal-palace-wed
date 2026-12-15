@@ -180,6 +180,109 @@ export function bandTexture() {
   return t;
 }
 
+export function noiseTexture(s = 128, lo = 150, hi = 255, seed = 5) {
+  const c = canvas(s), g = c.getContext("2d");
+  const img = g.createImageData(s, s);
+  const r = rng(seed);
+  for (let i = 0; i < s * s; i++) {
+    const v = lo + r() * (hi - lo);
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  g.filter = "blur(1.2px)";
+  g.drawImage(c, 0, 0);
+  g.filter = "none";
+  return finish(c, { srgb: false });
+}
+
+export function malachiteTexture(s = 256) {
+  const c = canvas(s), g = c.getContext("2d"), r = rng(9);
+  g.fillStyle = "#0c5a3c";
+  g.fillRect(0, 0, s, s);
+  for (let k = 56; k > 0; k--) {
+    const R = (k * s) / 36;
+    g.beginPath();
+    for (let a = 0; a <= 72; a++) {
+      const th = (a / 72) * Math.PI * 2;
+      const w = 1 + 0.06 * Math.sin(th * 5 + k) + 0.04 * Math.sin(th * 9 + k * 2);
+      g.lineTo(s * 0.2 + Math.cos(th) * R * w, s * 0.9 + Math.sin(th) * R * w * 0.8);
+    }
+    g.closePath();
+    g.fillStyle = k % 2 ? `rgb(6,${48 + r() * 18},${32 + r() * 10})` : `rgb(${18 + r() * 18},${104 + r() * 40},${66 + r() * 20})`;
+    g.fill();
+  }
+  return finish(c);
+}
+
+export function waterTexture(s = 256) {
+  const c = canvas(s), g = c.getContext("2d"), r = rng(13);
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * s, y = r() * s, rad = s * (0.02 + r() * 0.08);
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, "rgba(255,255,255,0.35)");
+    gr.addColorStop(0.6, "rgba(0,0,0,0.22)");
+    gr.addColorStop(1, "rgba(128,128,128,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, s, s);
+  }
+  return finish(c, { srgb: false });
+}
+
+export function ceilingTexture(s = 512) {
+  const c = canvas(s), g = c.getContext("2d");
+  g.fillStyle = "#062a1d";
+  g.fillRect(0, 0, s, s);
+  g.save();
+  g.translate(s / 2, s / 2);
+  star(g, s * 0.36, "#0a3a28", "#c9a14a", s * 0.012);
+  star(g, s * 0.2, "#072e20", "#e0bd68", s * 0.008);
+  star(g, s * 0.08, "#c9a14a", null);
+  g.restore();
+  [[0, 0], [s, 0], [0, s], [s, s]].forEach(([x, y]) => {
+    g.save();
+    g.translate(x, y);
+    star(g, s * 0.16, "#0a3a28", "#c9a14a", s * 0.01);
+    g.restore();
+  });
+  g.strokeStyle = "#b38c3c";
+  g.lineWidth = s * 0.012;
+  g.strokeRect(0, 0, s, s);
+  return finish(c);
+}
+
+export function rugTexture() {
+  const w = 256, h = 1024, c = canvas(w, h), g = c.getContext("2d");
+  g.fillStyle = "#0a3727";
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#c9a14a";
+  g.lineWidth = 10;
+  g.strokeRect(14, -10, w - 28, h + 20);
+  g.lineWidth = 3;
+  g.strokeRect(30, -10, w - 60, h + 20);
+  for (let i = 0; i < 4; i++) {
+    g.save();
+    g.translate(w / 2, 128 + i * 256);
+    star(g, 72, "#6e1b27", "#e0bd68", 4);
+    star(g, 36, "#0a3727", "#e0bd68", 3);
+    g.restore();
+  }
+  return finish(c);
+}
+
+export function grassTexture(s = 256) {
+  const c = canvas(s), g = c.getContext("2d"), r = rng(21);
+  g.fillStyle = "#1a4a2a";
+  g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = `rgba(${20 + r() * 40},${70 + r() * 70},${30 + r() * 30},0.6)`;
+    g.fillRect(r() * s, r() * s, 1.5, 3 + r() * 3);
+  }
+  return finish(c);
+}
+
 export function dadoTexture() {
   const w = 256, h = 640, c = canvas(w, h), g = c.getContext("2d");
   paintMarble(g, Math.max(w, h), rng(3), "#f1e8d6");
