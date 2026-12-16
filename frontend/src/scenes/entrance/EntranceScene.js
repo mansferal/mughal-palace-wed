@@ -19,6 +19,7 @@ import { Approach, Forecourt, Skyline, FORECOURT_LIGHTS } from "@/scenes/forecou
 import { InvitationArch } from "@/scenes/story/StoryObjects";
 import { focusTarget } from "@/experience/journey";
 import { SanitizePass } from "@/three/SanitizePass";
+import { Wind } from "@/three/wind";
 
 const HALL_Z = -86;
 const HALL_LIGHTS = CORRIDOR_LIGHTS.map((s, i) => ({ ...s, p: [s.p[0], s.p[1], s.p[2] + HALL_Z], on: ["awaken", 0.62 + (i % 6) * 0.05] }));
@@ -119,6 +120,7 @@ function EntranceScene({ quality, active, onError, onReady }) {
     () => (
       <>
         <CameraRig />
+        <Wind />
         <ContextGuard onError={onError} onRestored={onRestored} />
         <PerformanceMonitor onDecline={onDecline} />
         <Atmosphere quality={quality} envKey={restored} />

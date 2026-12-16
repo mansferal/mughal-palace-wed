@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { getMaterials } from "@/three/materials";
 import { getQuality } from "@/experience/device";
+import { addWind } from "@/three/wind";
 
 // Living lawn for the open courtyard floors: a ground surface densely planted with the supplied
 // Poly Haven 3D assets (grass_bermuda_01 plants + moss_01 tufts). Moss gathers along stone edges
@@ -75,8 +76,8 @@ function useLawnKit() {
     return {
       grassGeo: cluster(g.parts, DENSITY.plants, 0.36, [3.0, 4.3], 11),
       mossGeo: cluster(mo.parts, LOW ? 14 : 24, 0.26, [2.4, 3.6], 23),
-      grassMat: tune(g.material, "#eefbd6"),
-      mossMat: tune(mo.material, "#cfe0a6"),
+      grassMat: addWind(tune(g.material, "#eefbd6"), { amp: 0.6, speed: 1.3, flutter: 0.012 }),
+      mossMat: addWind(tune(mo.material, "#cfe0a6"), { amp: 0.25, speed: 1.1 }),
     };
   }, [grass, moss]);
 }

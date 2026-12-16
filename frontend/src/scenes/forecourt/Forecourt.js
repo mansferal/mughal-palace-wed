@@ -2,6 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MeshReflectorMaterial } from "@react-three/drei";
 import { Lawn } from "@/scenes/shared/Lawn";
+import { Fireflies } from "@/scenes/shared/Fireflies";
+import { RoundedBoxGeometry } from "three-stdlib";
 import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
 import { fountainPedestal } from "@/three/geometry";
@@ -9,7 +11,7 @@ import { getMaterials } from "@/three/materials";
 import { floorTexture } from "@/three/textures";
 import { experience } from "@/experience/store";
 import { ArcadeWall } from "@/scenes/shared/Arcade";
-import { Chhatri } from "@/scenes/shared/Ornaments";
+import { Chhatri, Instanced } from "@/scenes/shared/Ornaments";
 import { SuppliedTree } from "@/scenes/shared/Models";
 import { isOlderDevice } from "@/experience/device";
 import { Lantern } from "@/scenes/entrance/Lanterns";
@@ -236,13 +238,30 @@ const OLDER = isOlderDevice();
 
 // Open forecourt floor either side of the pool walk = living grass & moss lawn (not marble).
 const LAWN_RECTS = [-1, 1].map((s) => (s > 0 ? { x0: 2.1, x1: 6.95, z0: -33.7, z1: -4.3 } : { x0: -6.95, x1: -2.1, z0: -33.7, z1: -4.3 }));
-const LAWN_AVOID = POOL_TREES.map((t) => [t.p[0] - 0.35, t.p[0] + 0.35, t.p[2] - 0.35, t.p[2] + 0.35]);
+// A slim white-marble stepping path across each lawn, from the pool walk to the arcade.
+const STONES = [-1, 1].flatMap((s) =>
+  Array.from({ length: 8 }, (_, i) => {
+    const j = Math.sin((i + 1) * (s + 3) * 12.9898) * 0.5;
+    return new THREE.Matrix4().compose(
+      new THREE.Vector3(s * (2.45 + i * 0.6), 0.045, -18.5 + j * 0.06),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, j * 0.18, 0)),
+      new THREE.Vector3(0.34 + j * 0.04, 0.06, 0.5 + j * 0.06)
+    );
+  })
+);
+const stoneGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.18);
+const LAWN_AVOID = [
+  ...POOL_TREES.map((t) => [t.p[0] - 0.35, t.p[0] + 0.35, t.p[2] - 0.35, t.p[2] + 0.35]),
+  ...STONES.map((mx) => [mx.elements[12] - 0.3, mx.elements[12] + 0.3, mx.elements[14] - 0.35, mx.elements[14] + 0.35]),
+];
 
 export function Forecourt({ quality }) {
   return (
     <group>
       <Pool quality={quality} />
       <Lawn rects={LAWN_RECTS} avoid={LAWN_AVOID} seed={5} />
+      <Instanced geo={stoneGeo} material={getMaterials().marbleIvory} matrices={STONES} />
+      <Fireflies rects={LAWN_RECTS} count={50} seed={4} />
       <Galleries />
       <GoldenKey />
       <InnerGate />

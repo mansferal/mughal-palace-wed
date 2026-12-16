@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
@@ -18,6 +18,7 @@ import { isOlderDevice } from "@/experience/device";
 const OLDER = isOlderDevice();
 import { Chhatri, Instanced } from "@/scenes/shared/Ornaments";
 import { Lawn } from "@/scenes/shared/Lawn";
+import { Fireflies } from "@/scenes/shared/Fireflies";
 import { Covenant } from "@/scenes/story/StoryObjects";
 
 export const COURT = { z0: -36, z1: -86, half: 15, fountainZ: -58, height: 9 };
@@ -54,7 +55,47 @@ const SIDE_FOUNTAINS = [[-7.6, -47], [7.6, -47], [-7.6, -71], [7.6, -71]];
 
 // Low clipped box-hedge parterres (after the Rambagh Palace courtyard): a grid of hedge blocks in
 // each garden bed, with clear cells around trees, side fountains, lamp stands and flower urns.
+// Slim white-marble stepping paths through the lawns: central walk -> lamp stand -> side fountain ->
+// arcade, in both garden beds on both sides. Hedge cells along them are left open.
+// segment from a to b, trimmed by ra at a and rb at b (clear of stands / fountain basins)
+const seg = ([ax, az], [bx, bz], ra, rb) => {
+  const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
+  return [[ax + ux * ra, az + uz * ra], [bx - ux * rb, bz - uz * rb]];
+};
+const PATH_SEGMENTS = [-1, 1].flatMap((s) =>
+  [[STANDS[0][1], SIDE_FOUNTAINS[0][1]], [STANDS[2][1], SIDE_FOUNTAINS[2][1]]].flatMap(([sz, fz]) => [
+    seg([s * 1.55, sz], [s * 3, sz], 0, 0.55),
+    seg([s * 3, sz], [s * 7.6, fz], 0.6, 2.0),
+    seg([s * 7.6, fz], [s * 14.7, fz], 2.0, 0),
+  ])
+);
+const STONES = (() => {
+  const out = [];
+  const o = new THREE.Object3D();
+  let k = 0;
+  PATH_SEGMENTS.forEach(([[ax, az], [bx, bz]]) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    const n = Math.max(1, Math.round(len / 0.62));
+    const yaw = Math.atan2(bx - ax, bz - az);
+    for (let i = 0; i <= n; i++) {
+      const t = n ? i / n : 0;
+      const j = Math.sin(++k * 12.9898) * 0.5;
+      o.position.set(ax + (bx - ax) * t + Math.cos(yaw) * j * 0.08, 0.045, az + (bz - az) * t - Math.sin(yaw) * j * 0.08);
+      o.rotation.set(0, yaw + Math.PI / 2 + j * 0.18, 0);
+      o.scale.set(0.62 + j * 0.06, 0.06, 0.42 + j * 0.04);
+      o.updateMatrix();
+      out.push(o.matrix.clone());
+    }
+  });
+  return out;
+})();
+const stoneGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.18);
+
 const KEEP_CLEAR = [
+  ...PATH_SEGMENTS.flatMap(([[ax, az], [bx, bz]]) => {
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+    return Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, 0.42]);
+  }),
   ...TREES.map((t) => [t.p[0], t.p[2], 1.5]),
   ...SIDE_FOUNTAINS.map(([x, z]) => [x, z, 2.5]),
   ...STANDS.map(([x, z]) => [x, z, 1.2]),
@@ -109,6 +150,78 @@ const LAWN_RECTS = (() => {
   return out;
 })();
 const box = (x, z, hx, hz) => [x - hx, x + hx, z - hz, z + hz];
+
+// Low beds of dusty-pink (and a few deep-red) roses lining every hedge face that borders a walk:
+// they fill the narrow strip between the parterre hedges and the marble bed kerbs.
+const BEDS = LAWN_RECTS.slice(0, 2).concat(LAWN_RECTS.slice(6, 8));
+const ROSES = (() => {
+  const bushes = [], blooms = [], colors = [];
+  const o = new THREE.Object3D();
+  const pink = [new THREE.Color("#d9939f"), new THREE.Color("#e3a6ae"), new THREE.Color("#c97f8d"), new THREE.Color("#a3333f")];
+  let k = 0;
+  const rnd = () => ((Math.sin(++k * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const add = (x, z) => {
+    o.position.set(x, 0.1, z);
+    o.rotation.set(0, rnd() * 6.28, 0);
+    o.scale.set(0.16 + rnd() * 0.04, 0.12 + rnd() * 0.04, 0.16 + rnd() * 0.04);
+    o.updateMatrix();
+    bushes.push(o.matrix.clone());
+    for (let b = 0; b < 5; b++) {
+      const a = rnd() * 6.28, r = 0.05 + rnd() * 0.08;
+      o.position.set(x + Math.cos(a) * r, 0.17 + rnd() * 0.08, z + Math.sin(a) * r);
+      o.rotation.set(rnd(), rnd() * 6.28, rnd());
+      o.scale.setScalar(0.042 + rnd() * 0.02);
+      o.updateMatrix();
+      blooms.push(o.matrix.clone());
+      colors.push(rnd() < 0.18 ? pink[3] : pink[Math.floor(rnd() * 3)]);
+    }
+  };
+  HEDGES.forEach((mx) => {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    mx.decompose(p, q, sc);
+    const bed = BEDS.find((b) => p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1);
+    if (!bed) return;
+    const hx = sc.x / 2, hz = sc.z / 2;
+    const faces = [
+      [p.x - hx - bed.x0, (g) => [p.x - hx - g / 2, null]], [bed.x1 - p.x - hx, (g) => [p.x + hx + g / 2, null]],
+      [p.z - hz - bed.z0, (g) => [null, p.z - hz - g / 2]], [bed.z1 - p.z - hz, (g) => [null, p.z + hz + g / 2]],
+    ];
+    faces.forEach(([gap, at]) => {
+      if (gap < 0.2 || gap > 0.75) return;
+      const [fx, fz] = at(gap);
+      const along = fx === null ? sc.x : sc.z;
+      const n = Math.max(2, Math.floor(along / 0.34));
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n - 0.5;
+        add(fx === null ? p.x + t * along : fx, fz === null ? p.z + t * along : fz);
+      }
+    });
+  });
+  return { bushes, blooms, colors };
+})();
+const bushGeo = new THREE.IcosahedronGeometry(1, 2);
+// cupped bloom: a flattened sphere reads as an open rose head at garden scale
+const bloomGeo = new THREE.SphereGeometry(1, 10, 7).scale(1, 0.7, 1);
+
+function RoseBeds() {
+  const m = getMaterials();
+  const ref = useRef();
+  useLayoutEffect(() => {
+    ROSES.blooms.forEach((mx, i) => {
+      ref.current.setMatrixAt(i, mx);
+      ref.current.setColorAt(i, ROSES.colors[i]);
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    ref.current.instanceColor.needsUpdate = true;
+    ref.current.computeBoundingSphere();
+  }, []);
+  return (
+    <group>
+      <Instanced geo={bushGeo} material={m.roseLeaf} matrices={ROSES.bushes} />
+      <instancedMesh ref={ref} args={[bloomGeo, m.roseBloom, ROSES.blooms.length]} castShadow receiveShadow />
+    </group>
+  );
+}
 const LAWN_AVOID = [
   ...HEDGES.map((mx) => {
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -116,6 +229,7 @@ const LAWN_AVOID = [
     return box(p.x, p.z, sc.x / 2 + 0.05, sc.z / 2 + 0.05);
   }),
   ...TREES.map((t) => box(t.p[0], t.p[2], 0.35, 0.35)),
+  ...STONES.map((mx) => box(mx.elements[12], mx.elements[14], 0.3, 0.3)),
   ...SIDE_FOUNTAINS.map(([x, z]) => box(x, z, 2.3, 2.3)),
   ...STANDS.map(([x, z]) => box(x, z, 0.5, 0.5)),
   ...[[-6.2, FZ + 3], [6.2, FZ + 3], [-4.6, COURT.z1 + 2.2], [4.6, COURT.z1 + 2.2]].map(([x, z]) => box(x, z, 0.7, 0.7)),
@@ -290,6 +404,9 @@ export function Courtyard({ quality }) {
       ))}
       <Instanced geo={hedgeGeo} material={m.hedge} matrices={HEDGES} />
       <Lawn rects={LAWN_RECTS} avoid={LAWN_AVOID} seed={3} />
+      <Instanced geo={stoneGeo} material={m.marbleIvory} matrices={STONES} />
+      <RoseBeds />
+      <Fireflies rects={LAWN_RECTS} count={140} seed={9} />
       <ChannelLights />
       {[[-half - 0.9, z0 - 0.6], [half + 0.9, z0 - 0.6], [-half - 0.9, z1 - 0.9], [half + 0.9, z1 - 0.9]].map(([x, z]) => (
         <Chhatri key={`${x}${z}`} position={[x, height + 0.2, z]} scale={1.15} />

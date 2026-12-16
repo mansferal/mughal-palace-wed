@@ -2,6 +2,7 @@ import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Detailed, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { getQuality } from "@/experience/device";
+import { addWind } from "@/three/wind";
 
 // Professionally modelled CC0 assets (Poly Haven), optimised to GLB with meshopt geometry and WebP textures.
 const URL = (n) => `${process.env.PUBLIC_URL || ""}/models/${n}.glb`;
@@ -107,6 +108,8 @@ const tuneTree = (mat) => {
     mat.depthWrite = true;
     mat.side = THREE.DoubleSide;
     mat.envMapIntensity = 0.55;
+    // leaves sway and tremble in the night breeze (GPU, shared clock - see three/wind.js)
+    addWind(mat, { amp: 0.009, base: 0.4, speed: 0.85, flutter: 0.006 });
   } else {
     mat.envMapIntensity = 0.5;
   }

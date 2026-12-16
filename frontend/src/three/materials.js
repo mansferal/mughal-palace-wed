@@ -103,6 +103,9 @@ export function getMaterials() {
       // sits on the plinth-top plane, which has its own polygon offset: out-rank it
       return new THREE.MeshStandardMaterial({ map: t, color: "#8fae6c", roughness: 0.97, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
     })(),
+    // Rose beds (Courtyard.js): leafy bushes + dusty-pink / deep-red blooms (per-instance colour).
+    roseLeaf: new THREE.MeshStandardMaterial({ map: grass, color: "#7fae68", roughness: 0.85 }),
+    roseBloom: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55 }),
     // Clipped box-hedge parterres.
     hedge: (() => {
       const t = grass.clone();
