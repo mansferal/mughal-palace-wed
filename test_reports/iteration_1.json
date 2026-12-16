@@ -1,0 +1,21 @@
+{
+  "summary": "Frontend-only regression test of the ivory marble + Mughal painted-decoration changes at /?q=low (960x540 and 390x844). Everything requested passed: there is exactly one canvas for the whole session, including after skip and replay. All 8 paint textures load exactly once with HTTP 200 and no 404s. The scroll journey advances through captions I-VII. There are no console errors, page errors or THREE.WebGLProgram/shader compile errors, so the TRI_POLISH shader compiles. Skip to invitation shows 'Shahroz Ali Arifi & Afreen Perween' and 'MARCH 2027'. Replay returns to the top with the opening title and caption I. The sound toggle switches SOUND OFF -> SOUND ON. On mobile there is no horizontal overflow and the HUD is readable. Visual check: the gateway passage is ivory with painted floral panels, the forecourt arcades are ivory, and the fountain courtyard (scene VI) shows ivory arcades with warm glowing arches and flat-topped green hedge blocks. The courtyard channel edges are white marble with inlay. The only red sandstone visible is on the exterior facade and on the forecourt water-channel kerbs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Forecourt (scene III 'The Golden Key', also visible through the gateway in scene II)", "issues": ["The water-channel kerbs are still red sandstone (Forecourt.js line 98, material={m.sandstone}), next to the new ivory arcades. This may be intended because the user scoped the channel change to the fountain courtyard, but please confirm. If not intended, switch it to marbleIvory or marble so it matches the courtyard."]},
+      {"screen": "Courtyard scene VI", "issues": ["Two small potted, rounded flowering shrubs still stand on either side of the inner gateway. The garden-bed round bushes are gone and replaced by hedge blocks. Check whether these potted shrubs should also go to match the Rambagh reference."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: decide whether the forecourt channel kerbs (Forecourt.js:98) should become ivory marble like the courtyard channel."],
+  "critical_code_review_comments": ["pbr.js: customProgramCacheKey includes TRI_POLISH through the defines keys, so polished and non-polished marble programs are compiled separately. This is correct.", "materials.js: paint textures use a separate loader and no cache, but getMaterials() is a singleton, so each file loads once (confirmed by network: each requested exactly once)."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use ?q=low at 960x540. Wait 14s after load, scroll with mouse.wheel and wait 3s per step, and click with page.evaluate(el.click()). A caption is reached roughly every 900px of wheel scroll. Only expected console noise: GPU ReadPixels stall warnings, PostHog bot notice, dev websocket :3000/ws."
+}

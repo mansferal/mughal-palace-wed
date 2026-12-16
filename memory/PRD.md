@@ -42,6 +42,12 @@ User choices: groom name "SHAHROZ ALI ARIFI"; soft ambient music generated in-br
   - Canvas: no scroll measuring, resize debounced 120 ms; stage sized `100lvh` (mobile URL bar no longer clears the drawing buffer). Camera near 0.1 -> 0.2; plinth top plane polygon offset (z-fighting). Context loss: waits 6 s for restore (re-keys Environment) before fallback; listeners cleaned up.
   - Low tier: chandelier glass transmission -> translucent (avoids per-frame transmission re-render of the palace on phones). Sky sphere excluded from shadow passes.
 
+- 2026-12-16 (interior marble + painted florals):
+  - New polished ivory marble (`marbleIvory`/`marbleIvoryShade`, triplanar `polish` = no weathering, beige->cool-grey veins, roughness ~0.14) on the royal hall (walls, transverse arches, vault), gateway passage (inner door frame, both gates) and forecourt arcades (galleries + inner-gate flanking walls).
+  - Hand-painted Mughal floral artwork (AI-painted, alpha-keyed, gold-leaf metal masks) in `/public/tex/paint_{tall,wide,border,roundel}[_metal].webp`; `scenes/shared/Painted.js` places them as instanced decals (6 mm proud + polygon offset): spandrel roundels, floral friezes (mirror-repeat, metre-true UVs), panels over arches on tall walls, tall panels on alternate piers, roundels + border under the vault on every transverse arch, passage jamb/pier panels.
+  - Fountain courtyard (user photo: Rambagh Palace): ivory painted arcades with lamp-lit glowing rooms/jali (`nicheGlow`/`jaliGlow`, driven by "awaken"), small round bushes removed -> rounded clipped box-hedge parterres (1 instanced draw), sandstone bed kerbs + fountain step + stream kerbs -> white marble, warm lights along the water channels.
+  - Exterior wings, approach and pathways keep red sandstone.
+
 ## Known limitations
 - Geometry is procedural (not scanned/photogrammetry assets); photoreal fidelity limited by mobile performance budget.
 - Sound effect cues (ignition/door/water) are synthesized ambience; not individually verified audibly.
