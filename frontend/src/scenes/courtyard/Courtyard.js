@@ -11,7 +11,11 @@ import { Chandelier } from "@/scenes/shared/Chandelier";
 import { Lantern, Stand } from "@/scenes/entrance/Lanterns";
 import { FloralSet } from "@/scenes/entrance/Florals";
 import { CenterFacade } from "@/scenes/entrance/Facade";
-import { CypressRow, ShrubRow } from "@/scenes/shared/Foliage";
+import { ShrubRow } from "@/scenes/shared/Foliage";
+import { SuppliedTree } from "@/scenes/shared/Models";
+import { isOlderDevice } from "@/experience/device";
+
+const OLDER = isOlderDevice();
 import { Chhatri } from "@/scenes/shared/Ornaments";
 import { Covenant } from "@/scenes/story/StoryObjects";
 
@@ -30,10 +34,18 @@ export const COURT_LIGHTS = [
 
 const UPPER = { y0: 5.8, half: 1.0, springH: 0.9, rise: 1.2 };
 
-const CYP = (() => {
+// Supplied tree_small_02 placements: mirrored garden composition with irregular offsets, kept clear of
+// the fountain, the side fountains, the pavilion approach and the camera's orbit (x -11..-4, z -46..-66).
+const TREES = (() => {
+  const base = [
+    [12.2, -40.6, 0.4, 1.0], [4.4, -39.8, 2.1, 0.88], [12.6, -53.2, 4.0, 0.95],
+    [12.3, -64.8, 1.2, 1.08], [11.8, -79.6, 5.1, 0.92], [7.2, -82.6, 3.3, 1.02],
+  ];
   const out = [];
-  for (let z = -40; z >= -66; z -= 4) if (Math.abs(z - FZ) > 13) out.push([-2.4, z], [2.4, z]);
-  [-13, -10, 10, 13].forEach((x) => out.push([x, FZ - 2.4], [x, FZ + 2.4], [x, -74], [x, -80]));
+  base.forEach(([x, z, r, s], i) => {
+    out.push({ p: [x + (i % 2 ? 0.3 : -0.2), 0, z], r, s });
+    out.push({ p: [-x + (i % 3 ? 0.25 : -0.35), 0, z + (i % 2 ? -0.6 : 0.5)], r: r + 2.4, s: s * (i % 2 ? 1.04 : 0.95) });
+  });
   return out;
 })();
 
@@ -191,7 +203,9 @@ export function Courtyard({ quality }) {
       <ArcadeWall length={9} bays={2} height={height} upper={UPPER} on={["awaken", 0.3]} position={[6, 0, z1 - 0.6]} />
       <Gardens />
       <Streams />
-      <CypressRow spots={CYP} />
+      {TREES.map((t, i) => (
+        <SuppliedTree key={i} position={t.p} rotation={t.r} scale={t.s} detailed={!OLDER} />
+      ))}
       <ShrubRow spots={SHRUBS} />
       {[[-half - 0.9, z0 - 0.6], [half + 0.9, z0 - 0.6], [-half - 0.9, z1 - 0.9], [half + 0.9, z1 - 0.9]].map(([x, z]) => (
         <Chhatri key={`${x}${z}`} position={[x, height + 0.2, z]} scale={1.15} />

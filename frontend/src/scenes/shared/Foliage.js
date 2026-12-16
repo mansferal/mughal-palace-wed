@@ -71,12 +71,6 @@ function crown(seed, { height, radius, profile, clumps, trunk }) {
 }
 
 const cache = {};
-const cypressGeo = (v) =>
-  cache[`c${v}`] ||
-  (cache[`c${v}`] = crown(11 + v * 37, {
-    height: 4.6 + v * 0.45, radius: 0.72 + v * 0.06, clumps: 120, trunk: 0.35,
-    profile: (t) => Math.pow(Math.sin(Math.min(1, t * 1.05 + 0.08) * Math.PI), 0.8) * (1 - t * 0.55),
-  }));
 const shrubGeo = (v) =>
   cache[`s${v}`] ||
   (cache[`s${v}`] = crown(91 + v * 53, {
@@ -104,16 +98,6 @@ function Group({ geo, spots, scaleJitter = 0.12, seed }) {
     ref.current.computeBoundingSphere();
   }, [spots, scaleJitter, seed]);
   return <instancedMesh ref={ref} args={[geo, foliageMat(), spots.length]} castShadow receiveShadow />;
-}
-
-// Italian cypresses in three different growth forms, randomly rotated and scaled.
-export function CypressRow({ spots }) {
-  const split = useMemo(() => [0, 1, 2].map((v) => spots.filter((_, i) => i % 3 === v)), [spots]);
-  return (
-    <group>
-      {split.map((s, v) => s.length > 0 && <Group key={v} geo={cypressGeo(v)} spots={s} seed={v * 7 + 3} />)}
-    </group>
-  );
 }
 
 export function ShrubRow({ spots }) {

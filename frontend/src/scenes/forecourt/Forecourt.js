@@ -8,6 +8,8 @@ import { floorTexture } from "@/three/textures";
 import { experience } from "@/experience/store";
 import { ArcadeWall } from "@/scenes/shared/Arcade";
 import { Chhatri } from "@/scenes/shared/Ornaments";
+import { SuppliedTree } from "@/scenes/shared/Models";
+import { isOlderDevice } from "@/experience/device";
 import { Lantern } from "@/scenes/entrance/Lanterns";
 import { CenterFacade, DOOR_Z } from "@/scenes/entrance/Facade";
 import { Doors } from "@/scenes/entrance/Doors";
@@ -227,6 +229,13 @@ function InnerGate() {
   );
 }
 
+// Supplied tree_small_02 in the gardens flanking the reflecting pool (clear of the central walk).
+const POOL_TREES = [
+  { p: [-5.3, 0, -12.6], r: 0.7, s: 0.9 }, { p: [5.5, 0, -13.1], r: 3.6, s: 0.86 },
+  { p: [-5.6, 0, -25.9], r: 2.2, s: 0.96 }, { p: [5.3, 0, -25.4], r: 5.0, s: 0.92 },
+];
+const OLDER = isOlderDevice();
+
 export function Forecourt({ quality }) {
   return (
     <group>
@@ -234,6 +243,9 @@ export function Forecourt({ quality }) {
       <Galleries />
       <GoldenKey />
       <InnerGate />
+      {POOL_TREES.map((t, i) => (
+        <SuppliedTree key={i} position={t.p} rotation={t.r} scale={t.s} detailed={!OLDER} />
+      ))}
     </group>
   );
 }

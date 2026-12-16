@@ -185,23 +185,6 @@ export function lobedRing(R, wall = 0.3, h = 0.7, lobes = 16) {
 }
 
 
-
-export function lanternBody() {
-  const prof = [
-    [0.03, 0], [0.06, -0.06], [0.1, -0.13], [0.22, -0.3], [0.27, -0.48], [0.23, -0.66],
-    [0.11, -0.78], [0.14, -0.83], [0.06, -0.92], [0.001, -1.0],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  return new THREE.LatheGeometry(prof, 32);
-}
-
-export function urnBody() {
-  const prof = [
-    [0.001, 0], [0.32, 0], [0.34, 0.08], [0.2, 0.18], [0.24, 0.3], [0.42, 0.58], [0.44, 0.78],
-    [0.34, 0.96], [0.3, 1.02], [0.38, 1.1], [0.36, 1.14],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  return new THREE.LatheGeometry(prof, 32);
-}
-
 // Fluted (carved) column shaft.
 export function flutedColumn(rTop, rBot, h, flutes = 12) {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, flutes * 3, 1, true);
@@ -234,9 +217,6 @@ export const bowl = (R, d = 0.35) =>
 
 export const lotusFinial = () =>
   lathe([[0, 0], [0.2, 0], [0.24, 0.05], [0.26, 0.12], [0.2, 0.22], [0.16, 0.3], [0.1, 0.38], [0.06, 0.45], [0.035, 0.55], [0.02, 0.62], [0, 0.66]], 32);
-
-export const chandelierBody = () =>
-  lathe([[0, -0.5], [0.08, -0.42], [0.16, -0.2], [0.22, 0.05], [0.14, 0.3], [0.1, 0.6], [0.16, 0.8], [0.05, 0.95], [0, 1]], 24);
 
 export function swag(a, b, sag, n) {
   const pts = [];

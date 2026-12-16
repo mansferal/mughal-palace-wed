@@ -28,10 +28,6 @@ export function getMaterials() {
   doorCol.repeat.set(0.55, 0.55);
   const doorNrm = reliefNormal(doorBw.image, 3.2, 2);
   doorNrm.repeat.set(0.55, 0.55);
-  const cage = jaaliTexture(256, { cells: 4 });
-  cage.repeat.set(3, 2);
-  const cageNrm = reliefNormal(cage.image, 2.5, 1);
-  cageNrm.repeat.set(3, 2);
   const jaliBw = jaaliTexture(512, { cells: 5 });
   const jaliNrm = reliefNormal(jaliBw.image, 3, 2);
   const rough = noiseTexture(128, 70, 150);
@@ -68,8 +64,6 @@ export function getMaterials() {
     ceiling: new THREE.MeshStandardMaterial({ map: ceiling, normalMap: ceilingNrm, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.42, metalness: 0.35 }),
     rug: new THREE.MeshStandardMaterial({ map: rug, roughness: 0.92 }),
     grass: new THREE.MeshStandardMaterial({ map: grass, color: "#c7dcc6", roughness: 0.95 }),
-    cypress: new THREE.MeshStandardMaterial({ color: "#1d5e3e", roughness: 0.85 }),
-    crystal: new THREE.MeshPhysicalMaterial({ color: "#fff6e0", roughness: 0.04, metalness: 0, transmission: 0.6, thickness: 0.2, ior: 1.5, emissive: "#8a6424", emissiveIntensity: 0.35 }),
     glow: glowTexture(),
     interior: interiorTexture(512),
     marble,
@@ -100,7 +94,6 @@ export function getMaterials() {
       map: doorCol, metalnessMap: doorBw, metalness: 1, normalMap: doorNrm, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.42,
     }),
     wood: triplanar({ normalMap: woodNrm, scale: 0.8, normal: 0.6, color: "#0d3426", roughness: 0.38, metalness: 0.05, envMapIntensity: 0.8 }),
-    cage: new THREE.MeshStandardMaterial({ color: "#b8904a", metalness: 1, roughness: 0.38, alphaMap: cage, alphaTest: 0.5, normalMap: cageNrm, side: THREE.DoubleSide }),
     emerald: new THREE.MeshPhysicalMaterial({
       map: (() => { const t = malachiteTexture(256); t.repeat.set(2.5, 2.5); return t; })(),
       roughness: 0.3, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.12,

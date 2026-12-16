@@ -1,12 +1,10 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { lanternBody } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { experience, gateValue } from "@/experience/store";
 import { Chain } from "@/scenes/shared/Ornaments";
-
-let bodyGeo;
+import { DiyaLantern } from "@/scenes/shared/Models";
 
 export const ENTRANCE_LIGHTS = [
   { p: [-1.25, 6.1, -0.6], c: "#ffa63a", i: 14 },
@@ -17,7 +15,6 @@ export const ENTRANCE_LIGHTS = [
 
 export function Lantern({ position, hang = 0, arm = 0, seed = 0, glowScale = 1.8, on, color = "#ffb24d" }) {
   const m = getMaterials();
-  bodyGeo = bodyGeo || lanternBody();
   const group = useRef();
   const glow = useRef();
   const flame = useRef();
@@ -34,11 +31,11 @@ export function Lantern({ position, hang = 0, arm = 0, seed = 0, glowScale = 1.8
   return (
     <group ref={group} position={position}>
       {hang > 0 && <Chain length={hang} arm={arm} />}
-      <mesh geometry={bodyGeo} material={m.cage} />
-      <mesh ref={flame} position={[0, -0.5, 0]} material={m.flame}>
-        <sphereGeometry args={[0.15, 12, 10]} />
+      <DiyaLantern />
+      <mesh ref={flame} position={[0, -0.72, 0]} material={m.flame}>
+        <sphereGeometry args={[0.06, 12, 10]} />
       </mesh>
-      <sprite ref={glow} position={[0, -0.5, 0]} scale={[glowScale, glowScale, 1]}>
+      <sprite ref={glow} position={[0, -0.7, 0]} scale={[glowScale, glowScale, 1]}>
         <spriteMaterial map={m.glow} color={color} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
     </group>
@@ -49,14 +46,14 @@ export function Stand({ x, z, seed, on }) {
   const m = getMaterials();
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0, 0.12, 0]} material={m.goldAntique}>
-        <cylinderGeometry args={[0.18, 0.32, 0.24, 8]} />
+      <mesh position={[0, 0.12, 0]} material={m.goldAntique} castShadow>
+        <cylinderGeometry args={[0.18, 0.32, 0.24, 32]} />
       </mesh>
-      <mesh position={[0, 1.15, 0]} material={m.goldAntique}>
-        <cylinderGeometry args={[0.035, 0.05, 2.1, 6]} />
+      <mesh position={[0, 1.15, 0]} material={m.goldAntique} castShadow>
+        <cylinderGeometry args={[0.035, 0.05, 2.1, 16]} />
       </mesh>
       <mesh position={[0, 2.2, 0]} material={m.gold}>
-        <sphereGeometry args={[0.08, 10, 8]} />
+        <cylinderGeometry args={[0.2, 0.06, 0.08, 32]} />
       </mesh>
       <Lantern position={[0, 3.25, 0]} seed={seed} glowScale={1.5} on={on} />
     </group>

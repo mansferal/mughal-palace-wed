@@ -1,7 +1,8 @@
 import { useMemo, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
-import { swag, rng, urnBody } from "@/three/geometry";
+import { swag, rng } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
+import { BrassUrns } from "@/scenes/shared/Models";
 import { ARCH } from "./Facade";
 
 const LEAF_COLORS = ["#0b5a3a", "#127a4d", "#0e6b44", "#1c8a58", "#0a4a31"].map((c) => new THREE.Color(c));
@@ -76,26 +77,26 @@ function Instanced({ items, geo, material }) {
   return <instancedMesh ref={ref} args={[geo, material, items.length]} />;
 }
 
-function UrnInstances({ urns, geo, base }) {
+function UrnInstances({ urns, geo }) {
   const items = useMemo(() => {
     const o = new THREE.Object3D();
     return urns.map(([x, z]) => {
-      o.position.set(x, base ? 0.15 : 0.3, z);
+      o.position.set(x, 0.15, z);
       o.updateMatrix();
       return [o.matrix.clone(), WHITE];
     });
-  }, [urns, base]);
+  }, [urns]);
   const m = getMaterials();
-  return <Instanced items={items} geo={geo} material={base ? m.marble : m.goldAntique} />;
+  return <Instanced items={items} geo={geo} material={m.marble} />;
 }
 
 const WHITE = new THREE.Color("#ffffff");
 let floralGeos;
 const getGeos = () => {
   if (floralGeos) return floralGeos;
-  const leaf = new THREE.SphereGeometry(1, 6, 4);
+  const leaf = new THREE.SphereGeometry(1, 10, 6);
   leaf.scale(0.05, 0.016, 0.1);
-  floralGeos = { leaf, blossom: new THREE.IcosahedronGeometry(0.05, 0), urn: urnBody(), base: new THREE.BoxGeometry(0.95, 0.3, 0.95) };
+  floralGeos = { leaf, blossom: new THREE.IcosahedronGeometry(0.05, 1), base: new THREE.BoxGeometry(0.95, 0.3, 0.95) };
   return floralGeos;
 };
 
@@ -108,8 +109,8 @@ export function FloralSet({ strands, urns = [], perUrn, seed }) {
     <group>
       <Instanced items={data.leaves} geo={geos.leaf} material={m.leaf} />
       <Instanced items={data.blossoms} geo={geos.blossom} material={m.blossom} />
-      {urns.length > 0 && <UrnInstances urns={urns} geo={geos.urn} />}
-      {urns.length > 0 && <UrnInstances urns={urns} geo={geos.base} base />}
+      {urns.length > 0 && <BrassUrns urns={urns} />}
+      {urns.length > 0 && <UrnInstances urns={urns} geo={geos.base} />}
     </group>
   );
 }
