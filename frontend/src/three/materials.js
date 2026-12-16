@@ -2,16 +2,10 @@ import * as THREE from "three";
 import {
   jaaliTexture, dadoTexture, glowTexture, interiorTexture, noiseTexture,
   malachiteTexture, waterTexture, ceilingTexture, rugTexture, grassTexture, reliefNormal, arabesqueCanvas,
-  floralPanelTexture, vineStripTexture, borderFloralTexture,
 } from "./textures";
 import { scan, triplanar, waterMaterial, fallingWaterMaterial, registerWater } from "./pbr";
 
 let cache;
-
-// Floral panels are UV-mapped paintings on polished marble: low roughness so highlights
-// sweep across the glaze, relief normal for the raised gold outlines.
-const floralMat = (t) =>
-  new THREE.MeshStandardMaterial({ map: t, normalMap: reliefNormal(t.image, 1.6, 1.2), normalScale: new THREE.Vector2(0.6, 0.6), color: "#ffffff", roughness: 0.32, metalness: 0, envMapIntensity: 1.1 });
 
 // Shared material singletons: one GPU program per look, reused across the palace.
 // Stone and metal use photographic PBR scans mapped in world space (triplanar), so every
@@ -51,16 +45,14 @@ export function getMaterials() {
   const dado = dadoTexture();
   const carvedNrm = reliefNormal(arabesqueCanvas(512), 3.4, 2.2);
 
-  // Polished ivory-white marble: grey and warm-beige veining stays (mono scan), but the
-  // beige/damp weathering is dropped so interiors read as clean, hand-polished stone.
   const marble = triplanar({
-    map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.7, mono: true, vein: 0.8, clean: true,
-    color: "#fbf7ee", roughness: 0.22, metalness: 0, envMapIntensity: 1.25,
+    map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.7, mono: true, vein: 0.85,
+    color: "#f4efe6", roughness: 0.3, metalness: 0, envMapIntensity: 0.9,
   });
   const water = registerWater(waterMaterial());
   const marbleDS = triplanar({
-    map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.7, mono: true, vein: 0.8, clean: true,
-    color: "#f8f3e9", roughness: 0.24, metalness: 0, envMapIntensity: 1.25, side: THREE.DoubleSide,
+    map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.7, mono: true, vein: 0.85,
+    color: "#efe9df", roughness: 0.32, metalness: 0, envMapIntensity: 0.9, side: THREE.DoubleSide,
   });
   cache = {
     marbleDS,
@@ -76,29 +68,16 @@ export function getMaterials() {
     interior: interiorTexture(512),
     marble,
     marbleDeep: triplanar({
-      map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.8, mono: true, vein: 0.7, clean: true,
-      color: "#f0e9da", roughness: 0.34, metalness: 0, envMapIntensity: 1.05,
-    }),
-    marbleWall: triplanar({
-      map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.14, normal: 0.55, mono: true, vein: 0.65, clean: true,
-      color: "#fdfaf2", roughness: 0.18, metalness: 0, envMapIntensity: 1.4,
-    }),
-    carved: triplanar({
-      map: marbleMap, normalMap: carvedNrm, roughMap: marbleRough, scale: 0.16, normal: 1.3, mono: true, vein: 0.7, clean: true,
-      color: "#f7f1e6", roughness: 0.26, metalness: 0, envMapIntensity: 1.2,
+      map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.8, mono: true,
+      color: "#ddd3c2", roughness: 0.5, metalness: 0, envMapIntensity: 0.7,
     }),
     sandstone: triplanar({
       map: sandMap, normalMap: sandNrm, roughMap: sandRough, scale: 0.32, normal: 1.1,
       color: "#ffae86", roughness: 0.88, metalness: 0, envMapIntensity: 0.5,
     }),
-    // Hand-painted Mughal floral wall panels: UV-mapped planes set proud of the marble
-    // (painted stone, not wallpaper), with relief normals so gold outlines catch the light.
-    floralRose: floralMat(floralPanelTexture(512, 17, "rose")),
-    floralTulip: floralMat(floralPanelTexture(512, 41, "tulip")),
-    floralIris: floralMat(floralPanelTexture(512, 63, "iris")),
-    floralVase: floralMat(floralPanelTexture(512, 29, "vase")),
-    floralVineV: floralMat(vineStripTexture(1024, 160, 23, true)),
-    floralBorder: floralMat(borderFloralTexture(1024, 192, 31)),
+    carved: new THREE.MeshStandardMaterial({
+      normalMap: carvedNrm, normalScale: new THREE.Vector2(1.3, 1.3), color: "#eee8dc", roughness: 0.4, envMapIntensity: 0.85,
+    }),
     jali: new THREE.MeshStandardMaterial({
       color: "#f3ead8", alphaMap: jaliBw, alphaTest: 0.5, normalMap: jaliNrm, roughness: 0.4, side: THREE.DoubleSide,
     }),
