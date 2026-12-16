@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { MeshReflectorMaterial, Sparkles } from "@react-three/drei";
+import { MeshReflectorMaterial } from "@react-three/drei";
+import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
 import { fountainPedestal } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";

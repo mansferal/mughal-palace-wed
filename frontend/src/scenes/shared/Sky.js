@@ -61,7 +61,7 @@ export function Sky({ quality }) {
   const moonPos = MOON_DIR.clone().multiplyScalar(150);
   return (
     <group ref={group}>
-      <mesh material={skyMat} renderOrder={-10}>
+      <mesh material={skyMat} renderOrder={-10} userData={{ noCast: true, noReceive: true }}>
         <sphereGeometry args={[190, 32, 16]} />
       </mesh>
       <Stars radius={160} depth={20} count={quality === "high" ? 2200 : 900} factor={4.2} saturation={0} fade speed={0.3} />

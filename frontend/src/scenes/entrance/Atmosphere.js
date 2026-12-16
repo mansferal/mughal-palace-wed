@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, Sparkles } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
+import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
 import { experience } from "@/experience/store";
 import { getMaterials } from "@/three/materials";
@@ -12,12 +13,24 @@ const HDRI = `${process.env.PUBLIC_URL || ""}/tex/moonlit_golf_1k.hdr`;
 const warm = new THREE.Color("#6b4a22");
 const cool = new THREE.Color("#2a3d66");
 const moonOffset = MOON_LIGHT_POS.clone().normalize().multiplyScalar(90);
+// Light-space basis of the moon shadow camera (same as Object3D.lookAt builds it), used to snap the
+// moving shadow frustum to whole shadow-map texels. Without snapping, every sub-texel camera move
+// re-rasterises the shadow map differently and shadow edges crawl/shimmer across the palace.
+const SHADOW_SPAN = 80;
+const SHADOW_MAP = 2048;
+const TEXEL = SHADOW_SPAN / SHADOW_MAP;
+const lz = moonOffset.clone().normalize();
+const lx = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), lz).normalize();
+const ly = new THREE.Vector3().crossVectors(lz, lx);
+const center = new THREE.Vector3();
+const snapped = new THREE.Vector3();
+const snap = (v) => Math.round(v / TEXEL) * TEXEL;
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-export function Atmosphere({ quality }) {
+export function Atmosphere({ quality, envKey = 0 }) {
   const hi = quality === "high";
   const amb = useRef(), key = useRef(), rim = useRef(), hemi = useRef(), spill = useRef();
   const m = getMaterials();
@@ -28,9 +41,13 @@ export function Atmosphere({ quality }) {
   }, []);
   useFrame(({ gl, scene, camera, clock }) => {
     tickWater(clock.elapsedTime);
-    const ahead = camera.position.z - 18;
-    rim.current.target.position.set(camera.position.x, 0, ahead);
-    rim.current.position.set(camera.position.x, 0, ahead).add(moonOffset);
+    center.set(camera.position.x, 0, camera.position.z - 18);
+    snapped
+      .copy(lx).multiplyScalar(snap(center.dot(lx)))
+      .addScaledVector(ly, snap(center.dot(ly)))
+      .addScaledVector(lz, center.dot(lz));
+    rim.current.target.position.copy(snapped);
+    rim.current.position.copy(snapped).add(moonOffset);
     rim.current.target.updateMatrixWorld();
     const L = experience.intro.light, D = experience.intro.doors;
     const z = camera.position.z;
@@ -75,18 +92,19 @@ export function Atmosphere({ quality }) {
         color="#9db7e6"
         position={MOON_LIGHT_POS.toArray()}
         castShadow={hi}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.05}
         shadow-radius={6}
-        shadow-camera-left={-40}
-        shadow-camera-right={40}
-        shadow-camera-top={40}
-        shadow-camera-bottom={-40}
+        shadow-camera-left={-SHADOW_SPAN / 2}
+        shadow-camera-right={SHADOW_SPAN / 2}
+        shadow-camera-top={SHADOW_SPAN / 2}
+        shadow-camera-bottom={-SHADOW_SPAN / 2}
         shadow-camera-near={1}
         shadow-camera-far={260}
       />
-      <Environment resolution={hi ? 256 : 128} frames={1} files={HDRI}>
+      {/* Rendered once; re-keyed only after a real WebGL context restore (GPU copy is lost then). */}
+      <Environment key={envKey} resolution={hi ? 256 : 128} frames={1} files={HDRI}>
         <Lightformer form="rect" intensity={1.2} color="#ffc677" position={[0, 6, 10]} scale={[14, 5, 1]} />
         <Lightformer form="rect" intensity={0.7} color="#2a4a86" position={[-10, 4, 0]} rotation-y={Math.PI / 2} scale={[12, 8, 1]} />
         <Lightformer form="rect" intensity={0.7} color="#2a4a86" position={[10, 4, 0]} rotation-y={-Math.PI / 2} scale={[12, 8, 1]} />

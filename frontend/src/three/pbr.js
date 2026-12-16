@@ -31,7 +31,9 @@ const VERT_BODY = /* glsl */ `
     triModel = modelMatrix * instanceMatrix;
   #endif
   vTriPos = (triModel * vec4(transformed, 1.0)).xyz;
-  vTriNrm = normalize(mat3(triModel) * objectNormal);
+  // Not normalised here: a zero-length normal (degenerate / sub-pixel triangles) would yield NaN.
+  // The fragment stage normalises safely via triN().
+  vTriNrm = mat3(triModel) * objectNormal;
 }
 `;
 
@@ -44,9 +46,15 @@ uniform float triVein;
 uniform sampler2D triMap;
 uniform sampler2D triNrmMap;
 uniform sampler2D triRoughMap;
+// NaN-safe world normal. normalize(0) and w / 0 produce NaN; a single NaN pixel is then smeared
+// across the entire frame by the bloom mip-chain, making the whole palace vanish for that frame.
+vec3 triN() {
+  float l = dot(vTriNrm, vTriNrm);
+  return l > 1e-12 ? vTriNrm * inversesqrt(l) : vec3(0.0, 1.0, 0.0);
+}
 vec3 triW() {
-  vec3 w = pow(abs(normalize(vTriNrm)), vec3(4.0));
-  return w / (w.x + w.y + w.z);
+  vec3 w = pow(abs(triN()), vec3(4.0));
+  return w / max(w.x + w.y + w.z, 1e-4);
 }
 vec4 tri(sampler2D t) {
   vec3 w = triW();
@@ -82,7 +90,7 @@ const FRAG_MAP = /* glsl */ `
     diffuseColor.rgb *= 0.86 + 0.26 * macro;
     float damp = 1.0 - smoothstep(0.0, 1.4, vTriPos.y);
     diffuseColor.rgb *= 1.0 - 0.22 * damp;
-    float under = clamp(-normalize(vTriNrm).y, 0.0, 1.0);
+    float under = clamp(-triN().y, 0.0, 1.0);
     diffuseColor.rgb *= 1.0 - 0.18 * under;
   }
 #endif
@@ -103,7 +111,7 @@ float roughnessFactor = roughness;
 const FRAG_NORMAL = /* glsl */ `
 #ifdef TRI_NRM
 {
-  vec3 n = normalize(vTriNrm);
+  vec3 n = triN();
   vec3 w = triW();
   vec3 p = vTriPos * triScale;
   #ifdef TRI_FAST
@@ -120,7 +128,9 @@ const FRAG_NORMAL = /* glsl */ `
   tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
   ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
   tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-  vec3 wn = normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+  vec3 wsum = tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z;
+  float wl = dot(wsum, wsum);
+  vec3 wn = wl > 1e-12 ? wsum * inversesqrt(wl) : n;
   vec3 vn = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
   normal = gl_FrontFacing ? vn : -vn;
 }

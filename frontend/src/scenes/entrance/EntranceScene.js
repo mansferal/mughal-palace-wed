@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, N8AO, DepthOfField } from "@react-three/postprocessing";
 import { Atmosphere } from "./Atmosphere";
@@ -18,6 +18,7 @@ import { Sky } from "@/scenes/shared/Sky";
 import { Approach, Forecourt, Skyline, FORECOURT_LIGHTS } from "@/scenes/forecourt/Forecourt";
 import { InvitationArch } from "@/scenes/story/StoryObjects";
 import { focusTarget } from "@/experience/journey";
+import { SanitizePass } from "@/three/SanitizePass";
 
 const HALL_Z = -86;
 const HALL_LIGHTS = CORRIDOR_LIGHTS.map((s, i) => ({ ...s, p: [s.p[0], s.p[1], s.p[2] + HALL_Z], on: ["awaken", 0.62 + (i % 6) * 0.05] }));
@@ -57,46 +58,107 @@ function Palace({ quality }) {
   );
 }
 
-export default function EntranceScene({ quality, active, onError, onReady }) {
+// Single owner of WebGL context-loss handling. three.js already calls preventDefault() and rebuilds
+// its GL state on restore, so a transient loss (tab switch, GPU reset) recovers in place; the
+// fallback page is shown only if the context never comes back.
+function ContextGuard({ onError, onRestored }) {
+  const gl = useThree((s) => s.gl);
+  const cbs = useRef();
+  cbs.current = { onError, onRestored };
+  useEffect(() => {
+    const canvas = gl.domElement;
+    let timer;
+    const lost = (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      timer = setTimeout(() => cbs.current.onError?.(), 6000);
+    };
+    const restored = () => {
+      clearTimeout(timer);
+      cbs.current.onRestored?.();
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    return () => {
+      clearTimeout(timer);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
+  }, [gl]);
+  return null;
+}
+
+// DOF reads the shared focusTarget every frame (CameraRig is its only writer). Passing it as a
+// prop alone only copies it when React re-applies props, so focus jumped on every UI state change.
+const bindFocus = (effect) => {
+  if (effect) effect.target = focusTarget;
+};
+
+const GL = { antialias: false, powerPreference: "high-performance", stencil: false, alpha: false };
+const GL_HI = { ...GL, antialias: true };
+const CAMERA = { position: [0, 8, 62], fov: 42, near: 0.2, far: 420 };
+// The stage is position:fixed, so scroll never moves it: skip scroll measuring entirely, and
+// debounce real resizes so a mobile URL-bar slide does not reallocate (and clear) the drawing
+// buffer on every frame of its animation.
+const RESIZE = { scroll: false, debounce: { scroll: 0, resize: 120 } };
+
+function EntranceScene({ quality, active, onError, onReady }) {
   const hi = quality === "high";
   const [dpr, setDpr] = useState(hi ? 1.6 : 1.2);
+  const [restored, setRestored] = useState(0);
   const eventSource = useMemo(() => document.getElementById("root"), []);
   const aoOn = useMemo(() => new URLSearchParams(window.location.search).get("ao") !== "0", []);
+  const sanitize = useMemo(() => (hi ? new SanitizePass() : null), [hi]);
+  useEffect(() => () => sanitize?.dispose(), [sanitize]);
+  const onDecline = useCallback(() => setDpr(hi ? 1.1 : 0.9), [hi]);
+  const onRestored = useCallback(() => setRestored((n) => n + 1), []);
+
+  // The whole 3D world is built once per quality tier. Overlay/UI state (phase, scene index,
+  // audio, frameloop, dpr) re-renders only the Canvas shell, never the scene graph below it.
+  const world = useMemo(
+    () => (
+      <>
+        <CameraRig />
+        <ContextGuard onError={onError} onRestored={onRestored} />
+        <PerformanceMonitor onDecline={onDecline} />
+        <Atmosphere quality={quality} envKey={restored} />
+        <Ground quality={quality} />
+        <Sky quality={quality} />
+        <Zone minZ={-14}>
+          <Approach quality={quality} />
+        </Zone>
+        <Palace quality={quality} />
+        <SceneReady onReady={onReady} shadows={hi} />
+        {hi && (
+          <EffectComposer multisampling={0} disableNormalPass>
+            {/* first: scrub NaN/Inf from the HDR buffer before any blur can spread it */}
+            <primitive object={sanitize} />
+            {aoOn && <N8AO halfRes aoRadius={1.4} intensity={2.2} distanceFalloff={1.2} />}
+            <Bloom mipmapBlur intensity={0.28} luminanceThreshold={0.95} luminanceSmoothing={0.12} radius={0.55} />
+            <DepthOfField ref={bindFocus} target={focusTarget} focalLength={0.18} bokehScale={1.1} height={540} />
+            <Vignette eskil={false} offset={0.25} darkness={0.75} />
+          </EffectComposer>
+        )}
+      </>
+    ),
+    [quality, hi, aoOn, sanitize, restored, onError, onReady, onDecline, onRestored]
+  );
+
   return (
     <Canvas
       data-testid="palace-canvas"
       dpr={dpr}
       shadows={hi}
       frameloop={active ? "always" : "never"}
-      gl={{ antialias: hi, powerPreference: "high-performance", stencil: false, alpha: false }}
-      camera={{ position: [0, 8, 62], fov: 42, near: 0.1, far: 420 }}
+      gl={hi ? GL_HI : GL}
+      camera={CAMERA}
+      resize={RESIZE}
       eventSource={eventSource}
       eventPrefix="client"
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", (e) => {
-          e.preventDefault();
-          onError?.();
-        });
-      }}
     >
-      <PerformanceMonitor onDecline={() => setDpr(hi ? 1.1 : 0.9)} />
-      <Atmosphere quality={quality} />
-      <Ground quality={quality} />
-      <Sky quality={quality} />
-      <Zone minZ={-14}>
-        <Approach quality={quality} />
-      </Zone>
-      <Palace quality={quality} />
-      <CameraRig />
-      <SceneReady onReady={onReady} shadows={hi} />
-      {hi && (
-        <EffectComposer multisampling={0} disableNormalPass>
-          {aoOn && <N8AO halfRes aoRadius={1.4} intensity={2.2} distanceFalloff={1.2} />}
-          <Bloom mipmapBlur intensity={0.28} luminanceThreshold={0.95} luminanceSmoothing={0.12} radius={0.55} />
-          <DepthOfField target={focusTarget} focalLength={0.18} bokehScale={1.1} height={540} />
-          <Vignette eskil={false} offset={0.25} darkness={0.75} />
-        </EffectComposer>
-      )}
+      {world}
     </Canvas>
   );
 }
+
+export default memo(EntranceScene);

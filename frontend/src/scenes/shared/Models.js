@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Detailed, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { getQuality } from "@/experience/device";
 
 // Professionally modelled CC0 assets (Poly Haven), optimised to GLB with meshopt geometry and WebP textures.
 const URL = (n) => `${process.env.PUBLIC_URL || ""}/models/${n}.glb`;
@@ -36,7 +37,16 @@ function Parts({ list, cast = false }) {
   ));
 }
 
+// Phones: the chandelier glass ships with KHR_materials_transmission, which makes three.js re-render
+// the whole opaque palace into an extra transmission buffer every frame it is on screen. On the low
+// tier it becomes ordinary translucent glass (visually near-identical at lantern scale).
+const LOW = getQuality() === "low";
 const tuneBrass = (mat) => {
+  if (LOW && mat.transmission > 0) {
+    mat.transmission = 0;
+    mat.transparent = true;
+    mat.opacity = Math.min(mat.opacity, 0.4);
+  }
   if (mat.transparent) mat.depthWrite = false;
   mat.envMapIntensity = mat.transparent ? 1.2 : 1.1;
 };
@@ -110,13 +120,14 @@ function TreeNear() {
 }
 
 // One tree: full detail close to the camera, simplified version beyond `near` metres.
+// Hysteresis stops the two versions swapping back and forth when the swaying camera hovers near `near`.
 // Older devices keep the simplified version only.
 export function SuppliedTree({ position, rotation = 0, scale = 1, detailed = true, near = 18 }) {
   return (
     <group position={position} rotation={[0, rotation, 0]} scale={scale}>
       {detailed ? (
         <Suspense fallback={<TreeFar />}>
-          <Detailed distances={[0, near]}>
+          <Detailed distances={[0, near]} hysteresis={0.12}>
             <group><TreeNear /></group>
             <group><TreeFar /></group>
           </Detailed>

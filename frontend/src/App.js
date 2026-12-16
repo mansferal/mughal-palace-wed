@@ -76,7 +76,7 @@ function Experience({ onFail }) {
 
   return (
     <div data-testid="palace-experience" className="experience">
-      <div className="fixed inset-0 z-0" data-testid="palace-stage">
+      <div className="palace-stage z-0" data-testid="palace-stage">
         <SceneBoundary onError={onFail}>
           <Suspense fallback={null}>
             <EntranceScene quality={quality} active={active} onError={onFail} onReady={markReady} />

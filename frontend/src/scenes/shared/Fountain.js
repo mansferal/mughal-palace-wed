@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "./Sparkles";
 import * as THREE from "three";
 import { fountainPedestal, bowl, lotusFinial, lobedRing, lobedShape, petalGeometry } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";

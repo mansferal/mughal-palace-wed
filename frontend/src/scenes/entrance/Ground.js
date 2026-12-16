@@ -33,7 +33,8 @@ export function Ground({ quality }) {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLINTH + 0.002, -62]} userData={{ noCast: true }}>
         <planeGeometry args={[40, 128]} />
-        <meshStandardMaterial map={tex.top} normalMap={tex.nrmTop} normalScale={ns} roughnessMap={tex.roughTop} roughness={0.38} metalness={0.02} color="#e9dfc9" />
+        {/* Sits 2 mm above the plinth box top: polygon offset keeps it winning the depth test at any distance (no z-fighting). */}
+        <meshStandardMaterial map={tex.top} normalMap={tex.nrmTop} normalScale={ns} roughnessMap={tex.roughTop} roughness={0.38} metalness={0.02} color="#e9dfc9" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
       </mesh>
       <mesh position={[0, 0.15, 2.25]} material={m.marble}>
         <boxGeometry args={[9, 0.3, 0.5]} />

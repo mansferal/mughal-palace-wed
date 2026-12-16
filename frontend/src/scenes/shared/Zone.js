@@ -1,12 +1,18 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 
+// Metres of hysteresis: a visible zone stays visible until the camera is clearly past its edge,
+// so a camera hovering at a boundary (scroll jitter, touch momentum) cannot toggle it every frame.
+const HYST = 0.75;
+
 // Hides a region when the camera is outside [minZ, maxZ] to save GPU on phones.
+// This is the only writer of the group's visibility.
 export function Zone({ minZ = -Infinity, maxZ = Infinity, children }) {
   const g = useRef();
   useFrame(({ camera }) => {
     const z = camera.position.z;
-    g.current.visible = z >= minZ && z <= maxZ;
+    const pad = g.current.visible ? HYST : 0;
+    g.current.visible = z >= minZ - pad && z <= maxZ + pad;
   });
   return <group ref={g}>{children}</group>;
 }
