@@ -25,7 +25,7 @@ function paintMaterial(name, { mirrorS = false } = {}) {
     map, metalnessMap: metal, metalness: 1, roughness: 0.36, envMapIntensity: 0.85,
     transparent: true, depthWrite: false,
     // painted onto the marble surface: always wins the depth test against it, never z-fights
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1,
   });
 }
 export const PAINT_ASPECT = { tall: 640 / 1070, wide: 1024 / 449, border: 1024 / 231, roundel: 1 };
@@ -100,8 +100,7 @@ export function getMaterials() {
       const t = grass.clone();
       t.repeat.set(1, 1);
       t.needsUpdate = true;
-      // sits on the plinth-top plane, which has its own polygon offset: out-rank it
-      return new THREE.MeshStandardMaterial({ map: t, color: "#8fae6c", roughness: 0.97, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+      return new THREE.MeshStandardMaterial({ map: t, color: "#8fae6c", roughness: 0.97 });
     })(),
     // Rose beds (Courtyard.js): leafy bushes + dusty-pink / deep-red blooms (per-instance colour).
     roseLeaf: new THREE.MeshStandardMaterial({ map: grass, color: "#7fae68", roughness: 0.85 }),

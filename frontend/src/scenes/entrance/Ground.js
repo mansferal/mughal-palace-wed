@@ -28,13 +28,14 @@ export function Ground({ quality }) {
         <planeGeometry args={[90, 150]} />
         <meshStandardMaterial map={tex.floor} normalMap={tex.nrm} normalScale={ns} roughnessMap={tex.rough} roughness={0.55} metalness={0.02} color="#b9b3a4" />
       </mesh>
-      <mesh position={[0, PLINTH / 2, -62]} material={m.marbleDeep}>
-        <boxGeometry args={[40, PLINTH, 128]} />
+      {/* Block top sits 2 cm below the floor surface: no shared depth, so no striping - and no
+          depth-priority offset that could make the floor draw over water channels or lawns. */}
+      <mesh position={[0, (PLINTH - 0.02) / 2, -62]} material={m.marbleDeep}>
+        <boxGeometry args={[40, PLINTH - 0.02, 128]} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, PLINTH + 0.002, -62]} userData={{ noCast: true }}>
         <planeGeometry args={[40, 128]} />
-        {/* Sits 2 mm above the plinth box top: polygon offset keeps it winning the depth test at any distance (no z-fighting). */}
-        <meshStandardMaterial map={tex.top} normalMap={tex.nrmTop} normalScale={ns} roughnessMap={tex.roughTop} roughness={0.38} metalness={0.02} color="#e9dfc9" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+        <meshStandardMaterial map={tex.top} normalMap={tex.nrmTop} normalScale={ns} roughnessMap={tex.roughTop} roughness={0.38} metalness={0.02} color="#e9dfc9" />
       </mesh>
       <mesh position={[0, 0.15, 2.25]} material={m.marble}>
         <boxGeometry args={[9, 0.3, 0.5]} />

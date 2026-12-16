@@ -52,6 +52,8 @@ User choices: groom name "SHAHROZ ALI ARIFI"; soft ambient music generated in-br
 
 - 2026-12-16 (garden life): `three/wind.js` - one delta-time breeze clock (`<Wind/>` in EntranceScene) + GPU vertex sway (`addWind`) on lawn grass/moss and tree leaves (height-weighted, world-space phase, gusts, leaf flutter). `scenes/shared/Fireflies.js` - shader-driven drifting/blinking fireflies over the lawns (courtyard 140, forecourt 50; half on mobile), finite soft disc (bloom-safe), fade in with "awaken". Courtyard: dusty-pink/deep-red rose beds (2 instanced draws, per-instance colour) lining hedge faces that border walks; white-marble stepping-stone paths central walk -> lamp stand -> side fountain -> arcade (hedge cells opened, lawn kept clear); forecourt: stepping path across each lawn at the pool midpoint.
 
+- 2026-12-16 (fix: white floor over water): plinth-top polygon offset (added in flicker fix) out-ranked water/lawn surfaces at grazing angles. Removed all floor/lawn offsets; plinth block top lowered 2 cm under the floor plane instead (no shared depth). Paint-decal offset softened to -0.5/-1 (decals are 6 mm proud).
+
 ## Known limitations
 - Geometry is procedural (not scanned/photogrammetry assets); photoreal fidelity limited by mobile performance budget.
 - Sound effect cues (ignition/door/water) are synthesized ambience; not individually verified audibly.
