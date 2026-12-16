@@ -6,6 +6,7 @@ import { ArcadeWall } from "@/scenes/shared/Arcade";
 import { Chandelier } from "@/scenes/shared/Chandelier";
 import { Lantern } from "@/scenes/entrance/Lanterns";
 import { FloralSet } from "@/scenes/entrance/Florals";
+import { Paintings, FriezeSet, paintAt, archHalfAt } from "@/scenes/shared/Painted";
 
 export const CORRIDOR = { half: 4.2, z0: -2, len: 34, height: 9.6, bays: 6, vault: 3.4 };
 const BAY = CORRIDOR.len / CORRIDOR.bays;
@@ -35,6 +36,26 @@ function Inst({ geo, material, matrices }) {
 
 const mat = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
 
+// Painted decoration on both faces of each transverse arch: a floral roundel in each spandrel and a
+// fine floral border along the top, just beneath the vault (the hall's ceiling border).
+const FRIEZE = { len: CORRIDOR.half * 2 - 1.0, h: 0.34 };
+function archPaint() {
+  const face = 0.346;
+  const ry = OPEN.spring + OPEN.rise * 0.7;
+  const a = archHalfAt(OPEN.half, OPEN.rise, ry - OPEN.spring) + 0.25;
+  const X = CORRIDOR.half - 0.12;
+  const d = Math.min(1.2, X - a - 0.08);
+  const fy = OPEN.spring + OPEN.rise + 0.32;
+  const roundels = [], friezes = [];
+  CROSS_Z.forEach((z) => {
+    [[z + face, 0], [z - face, Math.PI]].forEach(([fz, yaw]) => {
+      [-1, 1].forEach((s) => roundels.push(paintAt(s * (a + (X - a) / 2), ry, fz, d, d, yaw)));
+      friezes.push(paintAt(0, fy, fz, 1, 1, yaw));
+    });
+  });
+  return { roundels, friezes };
+}
+
 function CrossArches() {
   const m = getMaterials();
   const g = useMemo(() => {
@@ -53,13 +74,16 @@ function CrossArches() {
       shafts: CROSS_Z.flatMap((z) => [-1, 1].map((s) => mat(s * cx, (OPEN.spring - 0.9) / 2 + 0.24, z + 0.5))),
       bases: CROSS_Z.flatMap((z) => [-1, 1].map((s) => mat(s * cx, 0, z + 0.5))),
       caps: CROSS_Z.flatMap((z) => [-1, 1].map((s) => mat(s * cx, OPEN.spring - 0.66, z + 0.5))),
+      ...archPaint(),
     };
   }, []);
   return (
     <group>
-      <Inst geo={g.frame} material={m.marble} matrices={g.frames} />
+      <Inst geo={g.frame} material={m.marbleIvory} matrices={g.frames} />
       <Inst geo={g.trim} material={m.gold} matrices={g.trims} />
-      <Inst geo={g.shaft} material={m.marble} matrices={g.shafts} />
+      <Inst geo={g.shaft} material={m.marbleIvory} matrices={g.shafts} />
+      <Paintings kind="roundel" matrices={g.roundels} />
+      <FriezeSet length={FRIEZE.len} height={FRIEZE.h} matrices={g.friezes} />
       <Inst geo={g.base} material={m.goldAntique} matrices={g.bases} />
       <Inst geo={g.cap} material={m.gold} matrices={g.caps} />
     </group>
@@ -93,7 +117,7 @@ function Vault() {
   }, [half, height, vault, z0, len]);
   return (
     <group>
-      <mesh geometry={g.shell} position={[0, 0, z0 - len]} material={m.marble} receiveShadow />
+      <mesh geometry={g.shell} position={[0, 0, z0 - len]} material={m.marbleIvory} receiveShadow />
       <Inst geo={g.rib} material={m.gold} matrices={g.ribs} />
       <Inst geo={g.rose} material={m.gold} matrices={g.roses} />
     </group>
@@ -113,8 +137,8 @@ export function Corridor({ quality }) {
   const zc = z0 - len / 2;
   return (
     <group>
-      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.6]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} />
-      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.68]} position={[half + 0.6, 0, z0 - len]} rotationY={-Math.PI / 2} />
+      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} stone="ivory" on={["awaken", 0.6]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} />
+      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} stone="ivory" on={["awaken", 0.68]} position={[half + 0.6, 0, z0 - len]} rotationY={-Math.PI / 2} />
       <CrossArches />
       <Vault />
       <mesh position={[0, 0.012, zc]} rotation={[-Math.PI / 2, 0, 0]} material={m.rug}>

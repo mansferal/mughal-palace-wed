@@ -129,11 +129,12 @@ function Galleries() {
     <group>
       {[-1, 1].map((s) => (
         <group key={s}>
-          <ArcadeWall length={len} bays={bays} height={height} open position={s < 0 ? [-inner - 0.6, 0, z0] : [inner + 0.6, 0, z0 - len]} rotationY={s < 0 ? Math.PI / 2 : -Math.PI / 2} />
+          <ArcadeWall length={len} bays={bays} height={height} open stone="ivory" piers="none" position={s < 0 ? [-inner - 0.6, 0, z0] : [inner + 0.6, 0, z0 - len]} rotationY={s < 0 ? Math.PI / 2 : -Math.PI / 2} />
           <ArcadeWall
             length={len}
             bays={bays}
             height={height}
+            stone="ivory"
             lampColor={PATH_COLORS[s]}
             on={["paths", s < 0 ? 0 : 0.25]}
             position={s < 0 ? [-outer - 0.6, 0, z0] : [outer + 0.6, 0, z0 - len]}
@@ -224,8 +225,8 @@ function InnerGate() {
       <mesh position={[0, 2.45, DOOR_Z + 0.22]} material={m.gold}>
         <cylinderGeometry args={[0.09, 0.09, 0.03, 20]} />
       </mesh>
-      <ArcadeWall length={9} bays={2} height={9} position={[-15, 0, -0.6]} />
-      <ArcadeWall length={9} bays={2} height={9} position={[6, 0, -0.6]} />
+      <ArcadeWall length={9} bays={2} height={9} stone="ivory" position={[-15, 0, -0.6]} />
+      <ArcadeWall length={9} bays={2} height={9} stone="ivory" position={[6, 0, -0.6]} />
     </group>
   );
 }

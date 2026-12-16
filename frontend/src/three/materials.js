@@ -7,6 +7,29 @@ import { scan, triplanar, waterMaterial, fallingWaterMaterial, registerWater } f
 
 let cache;
 
+// Hand-painted Mughal floral artwork (alpha-keyed) with a gold-leaf mask: pigments stay matte,
+// the gilded outlines and vase are metallic and catch the lamp light like real gilding.
+const paintLoader = new THREE.TextureLoader();
+const paintTex = (file, srgb) => {
+  const t = paintLoader.load(`${process.env.PUBLIC_URL || ""}/tex/${file}.webp`);
+  t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+function paintMaterial(name, { mirrorS = false } = {}) {
+  const map = paintTex(`paint_${name}`, true);
+  const metal = paintTex(`paint_${name}_metal`, false);
+  if (mirrorS) map.wrapS = metal.wrapS = THREE.MirroredRepeatWrapping;
+  return new THREE.MeshStandardMaterial({
+    name: `paint_${name}`,
+    map, metalnessMap: metal, metalness: 1, roughness: 0.36, envMapIntensity: 0.85,
+    transparent: true, depthWrite: false,
+    // painted onto the marble surface: always wins the depth test against it, never z-fights
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+  });
+}
+export const PAINT_ASPECT = { tall: 640 / 1070, wide: 1024 / 449, border: 1024 / 231, roundel: 1 };
+
 // Shared material singletons: one GPU program per look, reused across the palace.
 // Stone and metal use photographic PBR scans mapped in world space (triplanar), so every
 // arch, dome and column gets consistent veining, grain and micro-roughness.
@@ -54,8 +77,33 @@ export function getMaterials() {
     map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.2, normal: 0.7, mono: true, vein: 0.85,
     color: "#efe9df", roughness: 0.32, metalness: 0, envMapIntensity: 0.9, side: THREE.DoubleSide,
   });
+  // Polished ivory palace-interior marble (hall, gateway passage, forecourt arcades).
+  const ivory = { map: marbleMap, normalMap: marbleNrm, roughMap: marbleRough, scale: 0.17, normal: 0.32, mono: true, polish: true };
   cache = {
+    marbleIvory: triplanar({ ...ivory, vein: 0.72, color: "#fffaf1", roughness: 0.14, metalness: 0, envMapIntensity: 1.2 }),
+    marbleIvoryShade: triplanar({ ...ivory, vein: 0.7, color: "#f4ead9", roughness: 0.22, metalness: 0, envMapIntensity: 0.95 }),
+    paint: {
+      tall: paintMaterial("tall"),
+      wide: paintMaterial("wide"),
+      roundel: paintMaterial("roundel"),
+      border: paintMaterial("border", { mirrorS: true }),
+    },
     marbleDS,
+    // Rambagh-style courtyard: warm lamp-lit rooms behind the arches and glowing jali screens.
+    // Emissive intensity is driven by the courtyard's "awaken" progress (Courtyard.js is the only writer).
+    nicheGlow: new THREE.MeshStandardMaterial({ color: "#f4dcb0", emissive: "#ffae52", emissiveIntensity: 0.2, roughness: 0.55 }),
+    jaliGlow: new THREE.MeshStandardMaterial({
+      color: "#f6e6c8", emissive: "#ffb257", emissiveIntensity: 0.2, alphaMap: jaliBw, alphaTest: 0.5, normalMap: jaliNrm, roughness: 0.4, side: THREE.DoubleSide,
+    }),
+    // Clipped box-hedge parterres.
+    hedge: (() => {
+      const t = grass.clone();
+      t.repeat.set(1.6, 0.8);
+      t.needsUpdate = true;
+      const n = reliefNormal(grass.image, 4, 1.6);
+      n.repeat.copy(t.repeat);
+      return new THREE.MeshStandardMaterial({ map: t, normalMap: n, normalScale: new THREE.Vector2(1.6, 1.6), color: "#a8d08a", roughness: 0.92 });
+    })(),
     waterTex,
     water,
     stream: registerWater(waterMaterial({ flow: [-0.22, 0.03], strength: 0.7, scale: 0.5 })),

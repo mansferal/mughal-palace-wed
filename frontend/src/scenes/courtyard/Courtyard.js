@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three-stdlib";
 import { lotusFinial, lobedRing, lobedShape } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { experience, gateValue } from "@/experience/store";
@@ -11,12 +12,11 @@ import { Chandelier } from "@/scenes/shared/Chandelier";
 import { Lantern, Stand } from "@/scenes/entrance/Lanterns";
 import { FloralSet } from "@/scenes/entrance/Florals";
 import { CenterFacade } from "@/scenes/entrance/Facade";
-import { ShrubRow } from "@/scenes/shared/Foliage";
 import { SuppliedTree } from "@/scenes/shared/Models";
 import { isOlderDevice } from "@/experience/device";
 
 const OLDER = isOlderDevice();
-import { Chhatri } from "@/scenes/shared/Ornaments";
+import { Chhatri, Instanced } from "@/scenes/shared/Ornaments";
 import { Covenant } from "@/scenes/story/StoryObjects";
 
 export const COURT = { z0: -36, z1: -86, half: 15, fountainZ: -58, height: 9 };
@@ -51,18 +51,42 @@ const TREES = (() => {
 
 const SIDE_FOUNTAINS = [[-7.6, -47], [7.6, -47], [-7.6, -71], [7.6, -71]];
 
-// Clipped shrubs at the corners and edge midpoints of each garden parterre.
-const SHRUBS = (() => {
+// Low clipped box-hedge parterres (after the Rambagh Palace courtyard): a grid of hedge blocks in
+// each garden bed, with clear cells around trees, side fountains, lamp stands and flower urns.
+const KEEP_CLEAR = [
+  ...TREES.map((t) => [t.p[0], t.p[2], 1.5]),
+  ...SIDE_FOUNTAINS.map(([x, z]) => [x, z, 2.5]),
+  ...STANDS.map(([x, z]) => [x, z, 1.2]),
+  [-6.2, FZ + 3, 1.6], [6.2, FZ + 3, 1.6], [-4.6, COURT.z1 + 2.2, 1.6], [4.6, COURT.z1 + 2.2, 1.6],
+];
+const HEDGE = { w: 2.5, d: 2.1, h: 0.5, gap: 0.5 };
+const HEDGES = (() => {
   const out = [];
+  const o = new THREE.Object3D();
   const beds = [[(COURT.z0 - 1.5 + FZ + 0.7) / 2, COURT.z0 - 1.5 - FZ - 0.7], [(FZ - 0.7 + COURT.z1 + 1.5) / 2, FZ - 0.7 - COURT.z1 - 1.5]];
+  const W = 12.4 - 0.9;
+  const nx = Math.floor((W + HEDGE.gap) / (HEDGE.w + HEDGE.gap));
   [-1, 1].forEach((s) =>
-    beds.forEach(([z, d]) => {
-      [-1, 1].forEach((kx) => [-1, 1].forEach((kz) => out.push([s * (7.6 + kx * 5.5), z + kz * (d / 2 - 0.7)])));
-      [-1, 1].forEach((kz) => out.push([s * 7.6 + 3.2, z + kz * (d / 2 - 0.7)], [s * 7.6 - 3.2, z + kz * (d / 2 - 0.7)]));
+    beds.forEach(([zc, d]) => {
+      const D = d - 0.9;
+      const nz = Math.floor((D + HEDGE.gap) / (HEDGE.d + HEDGE.gap));
+      const bw = (W - (nx - 1) * HEDGE.gap) / nx;
+      const bd = (D - (nz - 1) * HEDGE.gap) / nz;
+      for (let i = 0; i < nx; i++)
+        for (let k = 0; k < nz; k++) {
+          const x = s * 7.6 - W / 2 + bw / 2 + i * (bw + HEDGE.gap);
+          const z = zc - D / 2 + bd / 2 + k * (bd + HEDGE.gap);
+          if (KEEP_CLEAR.some(([cx, cz, r]) => Math.abs(cx - x) < bw / 2 + r && Math.abs(cz - z) < bd / 2 + r)) continue;
+          o.position.set(x, HEDGE.h / 2 + 0.04, z);
+          o.scale.set(bw, HEDGE.h, bd);
+          o.updateMatrix();
+          out.push(o.matrix.clone());
+        }
     })
   );
-  return out.filter(([x, z]) => !SIDE_FOUNTAINS.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < 2.2));
+  return out;
 })();
+const hedgeGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.14);
 
 function SideFountain({ position, delay }) {
   const m = getMaterials();
@@ -161,10 +185,10 @@ function Gardens() {
       </mesh>
       {[-1, 1].map((s) => (
         <group key={s}>
-          <mesh position={[s * 0.75, 0.09, zMid]} material={m.marble}>
+          <mesh position={[s * 0.75, 0.09, zMid]} material={m.marbleIvory} receiveShadow>
             <boxGeometry args={[0.2, 0.18, len]} />
           </mesh>
-          <mesh position={[0, 0.09, FZ + s * 0.75]} material={m.marble}>
+          <mesh position={[0, 0.09, FZ + s * 0.75]} material={m.marbleIvory} receiveShadow>
             <boxGeometry args={[28, 0.18, 0.2]} />
           </mesh>
           {quads.map(([x, z, d]) => (
@@ -173,12 +197,12 @@ function Gardens() {
                 <planeGeometry args={[12.4, d]} />
               </mesh>
               {[-1, 1].map((k) => (
-                <mesh key={`x${k}`} position={[s * x + k * 6.2, 0.11, z]} material={m.sandstone} castShadow receiveShadow>
+                <mesh key={`x${k}`} position={[s * x + k * 6.2, 0.11, z]} material={m.marbleIvory} castShadow receiveShadow>
                   <boxGeometry args={[0.28, 0.22, d + 0.28]} />
                 </mesh>
               ))}
               {[-1, 1].map((k) => (
-                <mesh key={`z${k}`} position={[s * x, 0.11, z + k * d / 2]} material={m.sandstone} castShadow receiveShadow>
+                <mesh key={`z${k}`} position={[s * x, 0.11, z + k * d / 2]} material={m.marbleIvory} castShadow receiveShadow>
                   <boxGeometry args={[12.4, 0.22, 0.28]} />
                 </mesh>
               ))}
@@ -190,23 +214,52 @@ function Gardens() {
   );
 }
 
+// Warm lights set along the edges of the water channels, like the lit channel in the photo.
+function ChannelLights() {
+  const m = getMaterials();
+  const ref = useRef();
+  const geo = useMemo(() => {
+    const pts = [];
+    for (let z = COURT.z0 - 1.4; z > COURT.z1 + 1.4; z -= 1.6) if (Math.abs(z - FZ) > 4.2) pts.push(-0.5, 0.07, z, 0.5, 0.07, z);
+    for (let x = 4.2; x < 14; x += 1.6) [-1, 1].forEach((s) => pts.push(s * x, 0.07, FZ - 0.5, s * x, 0.07, FZ + 0.5));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    return g;
+  }, []);
+  useFrame(() => {
+    ref.current.material.opacity = 0.75 * gateValue(["streams", 0.5]);
+  });
+  return (
+    <points ref={ref} geometry={geo}>
+      <pointsMaterial map={m.glow} color="#ffc061" size={0.55} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </points>
+  );
+}
+
 export function Courtyard({ quality }) {
   const m = getMaterials();
+  // single writer of the courtyard's lamp-lit room / jali glow
+  useFrame(() => {
+    const v = 0.12 + 0.88 * gateValue(["awaken", 0.1]);
+    m.nicheGlow.emissiveIntensity = 0.55 * v;
+    m.jaliGlow.emissiveIntensity = 0.7 * v;
+  });
   const { z0, z1, half, height } = COURT;
   const side = z0 - z1;
   const urns = useMemo(() => [[-6.2, FZ + 3], [6.2, FZ + 3], [-4.6, z1 + 2.2], [4.6, z1 + 2.2]], [z1]);
   return (
     <group>
-      <ArcadeWall length={side} bays={9} height={height} upper={UPPER} on={["awaken", 0]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} />
-      <ArcadeWall length={side} bays={9} height={height} upper={UPPER} on={["awaken", 0.15]} position={[half + 0.6, 0, z1]} rotationY={-Math.PI / 2} />
-      <ArcadeWall length={9} bays={2} height={height} upper={UPPER} on={["awaken", 0.3]} position={[-half, 0, z1 - 0.6]} />
-      <ArcadeWall length={9} bays={2} height={height} upper={UPPER} on={["awaken", 0.3]} position={[6, 0, z1 - 0.6]} />
+      <ArcadeWall length={side} bays={9} height={height} upper={UPPER} stone="ivory" glow on={["awaken", 0]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} />
+      <ArcadeWall length={side} bays={9} height={height} upper={UPPER} stone="ivory" glow on={["awaken", 0.15]} position={[half + 0.6, 0, z1]} rotationY={-Math.PI / 2} />
+      <ArcadeWall length={9} bays={2} height={height} upper={UPPER} stone="ivory" glow on={["awaken", 0.3]} position={[-half, 0, z1 - 0.6]} />
+      <ArcadeWall length={9} bays={2} height={height} upper={UPPER} stone="ivory" glow on={["awaken", 0.3]} position={[6, 0, z1 - 0.6]} />
       <Gardens />
       <Streams />
       {TREES.map((t, i) => (
         <SuppliedTree key={i} position={t.p} rotation={t.r} scale={t.s} detailed={!OLDER} />
       ))}
-      <ShrubRow spots={SHRUBS} />
+      <Instanced geo={hedgeGeo} material={m.hedge} matrices={HEDGES} />
+      <ChannelLights />
       {[[-half - 0.9, z0 - 0.6], [half + 0.9, z0 - 0.6], [-half - 0.9, z1 - 0.9], [half + 0.9, z1 - 0.9]].map(([x, z]) => (
         <Chhatri key={`${x}${z}`} position={[x, height + 0.2, z]} scale={1.15} />
       ))}

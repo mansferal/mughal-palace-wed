@@ -74,7 +74,14 @@ const FRAG_MAP = /* glsl */ `
   vec4 triC = tri(triMap);
   #ifdef TRI_MONO
     float triL = dot(triC.rgb, vec3(0.299, 0.587, 0.114)) / 0.63;
-    diffuseColor.rgb *= mix(1.0, pow(triL, 1.35), triVein);
+    #ifdef TRI_POLISH
+      // warm ivory body, veins drifting from soft beige to a cool natural grey
+      float vein = 1.0 - pow(clamp(triL, 0.0, 1.0), 1.35);
+      vec3 veinTint = mix(vec3(0.8, 0.9, 1.15), vec3(1.0, 0.98, 0.93), smoothstep(0.1, 0.45, vein));
+      diffuseColor.rgb *= clamp(1.0 - triVein * vein * veinTint, 0.0, 1.0);
+    #else
+      diffuseColor.rgb *= mix(1.0, pow(triL, 1.35), triVein);
+    #endif
   #else
     diffuseColor.rgb *= mix(vec3(1.0), triC.rgb * 1.08, triVein);
   #endif
@@ -87,11 +94,16 @@ const FRAG_MAP = /* glsl */ `
     #else
     float macro = texture2D(triMap, wp.xz + wp.y * 0.6).g * 0.6 + texture2D(triMap, wp.zy * 0.7 + 0.5).g * 0.4;
     #endif
+    #ifdef TRI_POLISH
+    // polished palace-interior marble: only gentle slab-to-slab tone variation, no weathering
+    diffuseColor.rgb *= 0.95 + 0.09 * macro;
+    #else
     diffuseColor.rgb *= 0.86 + 0.26 * macro;
     float damp = 1.0 - smoothstep(0.0, 1.4, vTriPos.y);
     diffuseColor.rgb *= 1.0 - 0.22 * damp;
     float under = clamp(-triN().y, 0.0, 1.0);
     diffuseColor.rgb *= 1.0 - 0.18 * under;
+    #endif
   }
 #endif
 `;
@@ -138,9 +150,9 @@ const FRAG_NORMAL = /* glsl */ `
 `;
 
 // MeshStandardMaterial that maps scanned textures in world space (no UV stretching on any shape).
-export function triplanar({ map, normalMap, roughMap, scale = 0.25, normal = 1, vein = 1, mono = false, ...params }) {
+export function triplanar({ map, normalMap, roughMap, scale = 0.25, normal = 1, vein = 1, mono = false, polish = false, ...params }) {
   const mat = new THREE.MeshStandardMaterial(params);
-  mat.defines = { ...(FAST && { TRI_FAST: "" }), ...(map && { TRI_MAP: "" }), ...(mono && { TRI_MONO: "" }), ...(normalMap && { TRI_NRM: "" }), ...(roughMap && { TRI_ROUGH: "" }) };
+  mat.defines = { ...(FAST && { TRI_FAST: "" }), ...(map && { TRI_MAP: "" }), ...(mono && { TRI_MONO: "" }), ...(polish && { TRI_POLISH: "" }), ...(normalMap && { TRI_NRM: "" }), ...(roughMap && { TRI_ROUGH: "" }) };
   const uniforms = {
     triScale: { value: scale },
     triNormal: { value: normal },

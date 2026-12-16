@@ -84,7 +84,7 @@ export function Fountain({ position, quality, on }) {
   });
   return (
     <group position={position}>
-      <mesh geometry={g.step} material={m.sandstone} receiveShadow />
+      <mesh geometry={g.step} material={m.marbleIvory} receiveShadow />
       <mesh geometry={g.rim} material={m.marble} castShadow receiveShadow />
       <mesh geometry={g.pool} position={[0, 0.5, 0]} material={m.water} receiveShadow />
       <mesh position={[0, 0.23, 0]} material={m.marbleDeep}>

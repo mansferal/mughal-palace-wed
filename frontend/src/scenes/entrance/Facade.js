@@ -4,6 +4,8 @@ import { frameShape, archTube } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
 import { bandTexture, reliefNormal } from "@/three/textures";
 import { Merlons, Chhajja, Guldasta, Spandrels, Muqarnas } from "@/scenes/shared/Ornaments";
+import { Paintings, paintAt } from "@/scenes/shared/Painted";
+import { PAINT_ASPECT } from "@/three/materials";
 
 export const ARCH = { W: 12, H: 11, half: 2.7, spring: 5.0, rise: 3.6, depth: 1.4 };
 export const INNER = { half: 2.15, spring: 4.4, rise: 2.9, depth: 0.6 };
@@ -85,6 +87,21 @@ function Alfiz() {
   );
 }
 
+// Hand-painted florals inside the gateway passage: tall panels on the pier strips either side of
+// the doors and on both passage jambs (split by the gilded mid rib), and a roundel in each
+// spandrel above the inner arch.
+const PASSAGE = (() => {
+  const face = -ARCH.depth - INNER.depth + INNER.depth + 0.05 + 0.006;
+  const jamb = ARCH.half - 0.006;
+  const pw = 0.38, jw = 0.46;
+  const tall = [
+    ...[-1, 1].map((s) => paintAt(s * 2.455, 2.3, face, pw, pw / PAINT_ASPECT.tall)),
+    ...[-1, 1].flatMap((s) => [-0.32, -1.06].map((z) => paintAt(s * jamb, 2.3, z, jw, jw / PAINT_ASPECT.tall, -s * Math.PI / 2))),
+  ];
+  const roundels = [-1, 1].map((s) => paintAt(s * 2.17, 6.05, face, 0.56, 0.56));
+  return { tall, roundels };
+})();
+
 export function CenterFacade() {
   const m = getMaterials();
   const g = useMemo(() => {
@@ -108,7 +125,9 @@ export function CenterFacade() {
     <group>
       <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} castShadow receiveShadow />
       <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} castShadow receiveShadow />
-      <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} receiveShadow />
+      <mesh geometry={g.inner} material={m.marbleIvory} position={[0, 0, -ARCH.depth - INNER.depth]} receiveShadow />
+      <Paintings kind="tall" matrices={PASSAGE.tall} />
+      <Paintings kind="roundel" matrices={PASSAGE.roundels} />
       <mesh geometry={g.trimCusp} material={m.gold} />
       <mesh geometry={g.trimOuter} material={m.gold} />
       <mesh geometry={g.step} material={m.marble} castShadow />
