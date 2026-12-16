@@ -95,6 +95,14 @@ export function getMaterials() {
     jaliGlow: new THREE.MeshStandardMaterial({
       color: "#f6e6c8", emissive: "#ffb257", emissiveIntensity: 0.2, alphaMap: jaliBw, alphaTest: 0.5, normalMap: jaliNrm, roughness: 0.4, side: THREE.DoubleSide,
     }),
+    // Lawn soil/turf under the 3D grass & moss (Lawn.js); texture tiles in metres via the geometry UVs.
+    lawnGround: (() => {
+      const t = grass.clone();
+      t.repeat.set(1, 1);
+      t.needsUpdate = true;
+      // sits on the plinth-top plane, which has its own polygon offset: out-rank it
+      return new THREE.MeshStandardMaterial({ map: t, color: "#8fae6c", roughness: 0.97, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    })(),
     // Clipped box-hedge parterres.
     hedge: (() => {
       const t = grass.clone();

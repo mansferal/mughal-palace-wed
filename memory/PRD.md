@@ -48,6 +48,8 @@ User choices: groom name "SHAHROZ ALI ARIFI"; soft ambient music generated in-br
   - Fountain courtyard (user photo: Rambagh Palace): ivory painted arcades with lamp-lit glowing rooms/jali (`nicheGlow`/`jaliGlow`, driven by "awaken"), small round bushes removed -> rounded clipped box-hedge parterres (1 instanced draw), sandstone bed kerbs + fountain step + stream kerbs -> white marble, warm lights along the water channels.
   - Exterior wings, approach and pathways keep red sandstone.
 
+- 2026-12-16 (courtyard floors = grass & moss): user-supplied Poly Haven grass_bermuda_01 + moss_01 (their .blend files need Blender 4.x; the identical official glTF meshes were used, with the user's alpha masks merged) packed to `/public/models/grass_bermuda_01.glb` (350 KB) + `moss_01.glb` (233 KB), 1K WebP textures. `scenes/shared/Lawn.js`: per-area turf ground (metre UVs, polygon offset over the plinth plane) + plants merged into clusters, 2 instanced draws per area; moss gathers along edges. Applied to forecourt (either side of pool walk, replaces flat grass strips; pool walk now white marble) and fountain courtyard (garden beds between hedges, side strips, gate bands). Channels, kerbs and walkways stay stone. Density: desktop 0.42 m spacing x 22 plants, mobile 0.62 m x 12.
+
 ## Known limitations
 - Geometry is procedural (not scanned/photogrammetry assets); photoreal fidelity limited by mobile performance budget.
 - Sound effect cues (ignition/door/water) are synthesized ambience; not individually verified audibly.

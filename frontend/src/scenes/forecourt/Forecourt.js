@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MeshReflectorMaterial } from "@react-three/drei";
+import { Lawn } from "@/scenes/shared/Lawn";
 import { Sparkles } from "@/scenes/shared/Sparkles";
 import * as THREE from "three";
 import { fountainPedestal } from "@/three/geometry";
@@ -95,7 +96,7 @@ function Pool({ quality }) {
           <mesh position={[s * 1.32, 0.12, 0]} material={m.marble} castShadow receiveShadow>
             <boxGeometry args={[0.26, 0.24, len + 0.5]} />
           </mesh>
-          <mesh position={[s * 1.75, 0.04, 0]} material={m.sandstone} receiveShadow>
+          <mesh position={[s * 1.75, 0.04, 0]} material={m.marbleIvory} receiveShadow>
             <boxGeometry args={[0.6, 0.08, len + 0.5]} />
           </mesh>
         </group>
@@ -103,11 +104,6 @@ function Pool({ quality }) {
       {[-1, 1].map((s) => (
         <mesh key={`e${s}`} position={[0, 0.12, s * (len / 2 + 0.13)]} material={m.marble} castShadow>
           <boxGeometry args={[2.9, 0.24, 0.26]} />
-        </mesh>
-      ))}
-      {[-1, 1].map((s) => (
-        <mesh key={`g${s}`} position={[s * 4.2, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.grass}>
-          <planeGeometry args={[5, len]} />
         </mesh>
       ))}
       {[-9, -3, 3, 9].map((z) => (
@@ -238,10 +234,15 @@ const POOL_TREES = [
 ];
 const OLDER = isOlderDevice();
 
+// Open forecourt floor either side of the pool walk = living grass & moss lawn (not marble).
+const LAWN_RECTS = [-1, 1].map((s) => (s > 0 ? { x0: 2.1, x1: 6.95, z0: -33.7, z1: -4.3 } : { x0: -6.95, x1: -2.1, z0: -33.7, z1: -4.3 }));
+const LAWN_AVOID = POOL_TREES.map((t) => [t.p[0] - 0.35, t.p[0] + 0.35, t.p[2] - 0.35, t.p[2] + 0.35]);
+
 export function Forecourt({ quality }) {
   return (
     <group>
       <Pool quality={quality} />
+      <Lawn rects={LAWN_RECTS} avoid={LAWN_AVOID} seed={5} />
       <Galleries />
       <GoldenKey />
       <InnerGate />

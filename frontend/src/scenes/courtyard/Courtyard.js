@@ -17,6 +17,7 @@ import { isOlderDevice } from "@/experience/device";
 
 const OLDER = isOlderDevice();
 import { Chhatri, Instanced } from "@/scenes/shared/Ornaments";
+import { Lawn } from "@/scenes/shared/Lawn";
 import { Covenant } from "@/scenes/story/StoryObjects";
 
 export const COURT = { z0: -36, z1: -86, half: 15, fountainZ: -58, height: 9 };
@@ -87,6 +88,38 @@ const HEDGES = (() => {
   return out;
 })();
 const hedgeGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.14);
+
+// Open courtyard floor = living grass & moss lawn (not marble): inside every garden bed, the
+// strips between the beds and the arcades, and the bands in front of both gates. The water
+// channels, their marble kerbs and the walkways beside them stay stone.
+const LAWN_RECTS = (() => {
+  const out = [];
+  const beds = [[COURT.z0 - 1.5, FZ + 0.7], [FZ - 0.7, COURT.z1 + 1.5]];
+  [-1, 1].forEach((s) => {
+    const span = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
+    beds.forEach(([zt, zb]) => {
+      const [x0, x1] = span(1.54, 13.66);
+      out.push({ x0, x1, z0: zb + 0.14, z1: zt - 0.14 });
+    });
+    const [mx0, mx1] = span(13.94, 14.9);
+    out.push({ x0: mx0, x1: mx1, z0: FZ + 0.85, z1: COURT.z0 - 0.2 }, { x0: mx0, x1: mx1, z0: COURT.z1 + 0.2, z1: FZ - 0.85 });
+    const [gx0, gx1] = span(2.1, 13.94);
+    out.push({ x0: gx0, x1: gx1, z0: COURT.z0 - 1.36, z1: COURT.z0 - 0.2 }, { x0: gx0, x1: gx1, z0: COURT.z1 + 0.2, z1: COURT.z1 + 1.36 });
+  });
+  return out;
+})();
+const box = (x, z, hx, hz) => [x - hx, x + hx, z - hz, z + hz];
+const LAWN_AVOID = [
+  ...HEDGES.map((mx) => {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    mx.decompose(p, q, sc);
+    return box(p.x, p.z, sc.x / 2 + 0.05, sc.z / 2 + 0.05);
+  }),
+  ...TREES.map((t) => box(t.p[0], t.p[2], 0.35, 0.35)),
+  ...SIDE_FOUNTAINS.map(([x, z]) => box(x, z, 2.3, 2.3)),
+  ...STANDS.map(([x, z]) => box(x, z, 0.5, 0.5)),
+  ...[[-6.2, FZ + 3], [6.2, FZ + 3], [-4.6, COURT.z1 + 2.2], [4.6, COURT.z1 + 2.2]].map(([x, z]) => box(x, z, 0.7, 0.7)),
+];
 
 function SideFountain({ position, delay }) {
   const m = getMaterials();
@@ -193,9 +226,6 @@ function Gardens() {
           </mesh>
           {quads.map(([x, z, d]) => (
             <group key={z}>
-              <mesh position={[s * x, 0.04, z]} rotation={[-Math.PI / 2, 0, 0]} material={m.grass} receiveShadow>
-                <planeGeometry args={[12.4, d]} />
-              </mesh>
               {[-1, 1].map((k) => (
                 <mesh key={`x${k}`} position={[s * x + k * 6.2, 0.11, z]} material={m.marbleIvory} castShadow receiveShadow>
                   <boxGeometry args={[0.28, 0.22, d + 0.28]} />
@@ -259,6 +289,7 @@ export function Courtyard({ quality }) {
         <SuppliedTree key={i} position={t.p} rotation={t.r} scale={t.s} detailed={!OLDER} />
       ))}
       <Instanced geo={hedgeGeo} material={m.hedge} matrices={HEDGES} />
+      <Lawn rects={LAWN_RECTS} avoid={LAWN_AVOID} seed={3} />
       <ChannelLights />
       {[[-half - 0.9, z0 - 0.6], [half + 0.9, z0 - 0.6], [-half - 0.9, z1 - 0.9], [half + 0.9, z1 - 0.9]].map(([x, z]) => (
         <Chhatri key={`${x}${z}`} position={[x, height + 0.2, z]} scale={1.15} />
