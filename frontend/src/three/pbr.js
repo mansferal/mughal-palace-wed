@@ -78,6 +78,7 @@ const FRAG_MAP = /* glsl */ `
   #else
     diffuseColor.rgb *= mix(vec3(1.0), triC.rgb * 1.08, triVein);
   #endif
+  #ifndef TRI_CLEAN
   {
     // weathering: large-scale tonal drift between blocks, rising damp near the ground,
     // and darker grime collecting on down-facing surfaces
@@ -93,6 +94,7 @@ const FRAG_MAP = /* glsl */ `
     float under = clamp(-triN().y, 0.0, 1.0);
     diffuseColor.rgb *= 1.0 - 0.18 * under;
   }
+  #endif
 #endif
 `;
 const FRAG_ROUGH = /* glsl */ `
@@ -138,9 +140,9 @@ const FRAG_NORMAL = /* glsl */ `
 `;
 
 // MeshStandardMaterial that maps scanned textures in world space (no UV stretching on any shape).
-export function triplanar({ map, normalMap, roughMap, scale = 0.25, normal = 1, vein = 1, mono = false, ...params }) {
+export function triplanar({ map, normalMap, roughMap, scale = 0.25, normal = 1, vein = 1, mono = false, clean = false, ...params }) {
   const mat = new THREE.MeshStandardMaterial(params);
-  mat.defines = { ...(FAST && { TRI_FAST: "" }), ...(map && { TRI_MAP: "" }), ...(mono && { TRI_MONO: "" }), ...(normalMap && { TRI_NRM: "" }), ...(roughMap && { TRI_ROUGH: "" }) };
+  mat.defines = { ...(FAST && { TRI_FAST: "" }), ...(map && { TRI_MAP: "" }), ...(mono && { TRI_MONO: "" }), ...(clean && { TRI_CLEAN: "" }), ...(normalMap && { TRI_NRM: "" }), ...(roughMap && { TRI_ROUGH: "" }) };
   const uniforms = {
     triScale: { value: scale },
     triNormal: { value: normal },

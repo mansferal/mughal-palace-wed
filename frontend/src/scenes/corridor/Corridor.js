@@ -6,6 +6,7 @@ import { ArcadeWall } from "@/scenes/shared/Arcade";
 import { Chandelier } from "@/scenes/shared/Chandelier";
 import { Lantern } from "@/scenes/entrance/Lanterns";
 import { FloralSet } from "@/scenes/entrance/Florals";
+import { CorridorFlorals } from "@/scenes/shared/FloralPanels";
 
 export const CORRIDOR = { half: 4.2, z0: -2, len: 34, height: 9.6, bays: 6, vault: 3.4 };
 const BAY = CORRIDOR.len / CORRIDOR.bays;
@@ -17,9 +18,9 @@ const CHANDELIER_Z = [NICHE_Z[0], NICHE_Z[2], NICHE_Z[4]];
 const HANG_Z = [NICHE_Z[1], NICHE_Z[3], NICHE_Z[5]];
 
 export const CORRIDOR_LIGHTS = [
-  ...CHANDELIER_Z.map((z) => ({ p: [0, 6.9, z], c: "#ffc777", i: 24 })),
-  ...HANG_Z.map((z) => ({ p: [0, 6.5, z], c: "#ffa63a", i: 13 })),
-  ...NICHE_Z.flatMap((z) => [-1, 1].map((s) => ({ p: [s * 3.5, 1.4, z], c: "#ff9e3d", i: 6 }))),
+  ...CHANDELIER_Z.map((z) => ({ p: [0, 6.9, z], c: "#ffd9a4", i: 24 })),
+  ...HANG_Z.map((z) => ({ p: [0, 6.5, z], c: "#ffc07a", i: 13 })),
+  ...NICHE_Z.flatMap((z) => [-1, 1].map((s) => ({ p: [s * 3.5, 1.4, z], c: "#ffb666", i: 6 }))),
 ];
 
 const UPPER = { y0: 6.4, half: 0.95, springH: 1.0, rise: 1.2 };
@@ -59,7 +60,7 @@ function CrossArches() {
     <group>
       <Inst geo={g.frame} material={m.marble} matrices={g.frames} />
       <Inst geo={g.trim} material={m.gold} matrices={g.trims} />
-      <Inst geo={g.shaft} material={m.marble} matrices={g.shafts} />
+      <Inst geo={g.shaft} material={m.marbleWall} matrices={g.shafts} />
       <Inst geo={g.base} material={m.goldAntique} matrices={g.bases} />
       <Inst geo={g.cap} material={m.gold} matrices={g.caps} />
     </group>
@@ -100,6 +101,21 @@ function Vault() {
   );
 }
 
+// Vertical botanical inlays with gold borders on the cross-arch piers.
+function PillarInlays() {
+  const m = getMaterials();
+  const cx = OPEN.half + 0.42;
+  return (
+    <group>
+      {CROSS_Z.flatMap((z) => [-1, 1].map((s) => (
+        <mesh key={`${z}${s}`} position={[s * (cx + 0.24), 2.7, z + 0.5]} rotation={[0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]} material={m.floralVineV}>
+          <planeGeometry args={[0.42, 4.2]} />
+        </mesh>
+      )))}
+    </group>
+  );
+}
+
 export function Corridor({ quality }) {
   const m = getMaterials();
   const { half, z0, len, height } = CORRIDOR;
@@ -113,10 +129,12 @@ export function Corridor({ quality }) {
   const zc = z0 - len / 2;
   return (
     <group>
-      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.6]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} />
-      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.68]} position={[half + 0.6, 0, z0 - len]} rotationY={-Math.PI / 2} />
+      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.6]} position={[-half - 0.6, 0, z0]} rotationY={Math.PI / 2} stone="marble" />
+      <ArcadeWall length={len} bays={CORRIDOR.bays} height={height} upper={UPPER} on={["awaken", 0.68]} position={[half + 0.6, 0, z0 - len]} rotationY={-Math.PI / 2} stone="marble" />
       <CrossArches />
       <Vault />
+      <CorridorFlorals half={half} z0={z0} len={len} bays={CORRIDOR.bays} height={height} />
+      <PillarInlays />
       <mesh position={[0, 0.012, zc]} rotation={[-Math.PI / 2, 0, 0]} material={m.rug}>
         <planeGeometry args={[2.4, len - 0.6]} />
       </mesh>
