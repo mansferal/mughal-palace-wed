@@ -18,6 +18,8 @@ export const Sparkles = forwardRef(function Sparkles(props, ref) {
     if (mat?.fragmentShader?.includes(UNSAFE)) {
       mat.fragmentShader = mat.fragmentShader.replace(UNSAFE, SAFE);
       mat.needsUpdate = true;
+    } else if (mat?.fragmentShader && !mat.fragmentShader.includes(SAFE) && process.env.NODE_ENV !== "production") {
+      console.warn("[Sparkles] drei shader changed - NaN-safe patch not applied; re-check scenes/shared/Sparkles.js");
     }
   }, []);
   return <DreiSparkles ref={attach} {...props} />;
