@@ -109,7 +109,7 @@ function PillarInlays() {
     <group>
       {CROSS_Z.flatMap((z) => [-1, 1].map((s) => (
         <mesh key={`${z}${s}`} position={[s * (cx + 0.24), 2.7, z + 0.5]} rotation={[0, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0]} material={m.floralVineV}>
-          <planeGeometry args={[0.42, 4.2]} />
+          <planeGeometry args={[0.42, 3.4]} />
         </mesh>
       )))}
     </group>

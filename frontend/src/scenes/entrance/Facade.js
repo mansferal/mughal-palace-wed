@@ -62,7 +62,7 @@ function ArchFloralBand({ half, spring, rise, y0 = 0, offset = 0.09, width = 0.3
   const geo = useMemo(() => {
     const pts = archPoints(half, spring, rise, 0, 0, 96);
     const n = pts.length;
-    const pos = new Float32Array((n + 1) * 8);
+    const pos = new Float32Array((n + 1) * 6);
     const uv = new Float32Array((n + 1) * 4);
     const idx = [];
     for (let i = 0; i <= n; i++) {
@@ -70,7 +70,7 @@ function ArchFloralBand({ half, spring, rise, y0 = 0, offset = 0.09, width = 0.3
       const q = pts[Math.min(i + 1, n - 1)];
       const t = Math.atan2(q.y - p.y, q.x - p.x);
       const nx = Math.sin(t) * width * 0.5, ny = -Math.cos(t) * width * 0.5;
-      pos.set([p.x + nx, p.y + ny, offset, p.x - nx, p.y - ny, offset], i * 8);
+      pos.set([p.x + nx, p.y + ny, offset, p.x - nx, p.y - ny, offset], i * 6);
       uv.set([i / n, 1, i / n, 0], i * 4);
       if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
@@ -148,10 +148,10 @@ export function CenterFacade() {
       <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} castShadow receiveShadow />
       <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} castShadow receiveShadow />
       <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} receiveShadow />
-      <ArchFloralBand half={INNER.half + 0.22} spring={INNER.spring + 0.22} rise={INNER.rise + 0.24} offset={-ARCH.depth - INNER.depth * 0.55} />
+      <ArchFloralBand half={INNER.half + 0.22} spring={INNER.spring + 0.22} rise={INNER.rise + 0.24} offset={-ARCH.depth - INNER.depth - 0.03} />
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (ARCH.half + 0.95), 2.45, -ARCH.depth - 0.02]} material={m.floralVase}>
-          <boxGeometry args={[0.035, 3.6, 1.15]} />
+        <mesh key={s} position={[s * (ARCH.half + 0.95), 2.45, -ARCH.depth - INNER.depth - 0.03]} material={m.floralVase}>
+          <boxGeometry args={[1.15, 3.6, 0.035]} />
         </mesh>
       ))}
       <mesh geometry={g.trimCusp} material={m.gold} />
