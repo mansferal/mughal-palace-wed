@@ -376,6 +376,242 @@ export function arabesqueCanvas(s = 512, seed = 31) {
   return c;
 }
 
+// ---- Mughal floral painting: hand-painted look, drawn once on canvas ----
+const GOLD = "#a8823f";
+const EMERALD = "#2f6b4d";
+const EMERALD_D = "#1d4a36";
+const DUSTY_PINK = "#c98a94";
+const DEEP_RED = "#8e2f38";
+const PALE_BLUE = "#8fa8c8";
+
+function petalShape(g, x, y, len, wid, ang, fill, lw = 1.2) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(wid, -len * 0.35, wid * 0.72, -len * 0.85, 0, -len);
+  g.bezierCurveTo(-wid * 0.72, -len * 0.85, -wid, -len * 0.35, 0, 0);
+  g.closePath();
+  g.fillStyle = fill;
+  g.fill();
+  g.strokeStyle = GOLD;
+  g.lineWidth = lw;
+  g.stroke();
+  g.restore();
+}
+
+function rose(g, x, y, r0, fill) {
+  g.save();
+  g.translate(x, y);
+  [[8, 1.0], [6, 0.64], [4, 0.34]].forEach(([n, f], ri) => {
+    for (let k = 0; k < n; k++) petalShape(g, 0, 0, r0 * f, r0 * f * 0.62, (k / n) * Math.PI * 2 + ri * 0.5, fill, 1.1);
+  });
+  g.beginPath();
+  g.arc(0, 0, r0 * 0.12, 0, Math.PI * 2);
+  g.fillStyle = GOLD;
+  g.fill();
+  g.restore();
+}
+
+function tulip(g, x, y, r0, fill, ang = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  petalShape(g, 0, 0, r0, r0 * 0.5, 0, fill);
+  petalShape(g, 0, 0, r0 * 0.8, r0 * 0.5, 0.55, fill);
+  petalShape(g, 0, 0, r0 * 0.8, r0 * 0.5, -0.55, fill);
+  g.restore();
+}
+
+function iris(g, x, y, r0, fill, ang = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  for (let k = -1; k <= 1; k++) petalShape(g, 0, 0, r0 * 0.95, r0 * 0.3, k * 0.5, fill);
+  for (let k = -1; k <= 1; k++) petalShape(g, 0, r0 * 0.12, r0 * 0.7, r0 * 0.34, Math.PI - k * 0.7, fill);
+  g.beginPath();
+  g.arc(0, 0, r0 * 0.1, 0, Math.PI * 2);
+  g.fillStyle = GOLD;
+  g.fill();
+  g.restore();
+}
+
+function leafShape(g, x, y, len, wid, ang, fill = EMERALD) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.quadraticCurveTo(wid, -len * 0.5, 0, -len);
+  g.quadraticCurveTo(-wid, -len * 0.5, 0, 0);
+  g.closePath();
+  g.fillStyle = fill;
+  g.fill();
+  g.strokeStyle = GOLD;
+  g.lineWidth = 1;
+  g.stroke();
+  g.beginPath();
+  g.moveTo(0, -len * 0.12);
+  g.lineTo(0, -len * 0.88);
+  g.strokeStyle = "rgba(168,130,63,0.7)";
+  g.stroke();
+  g.restore();
+}
+
+function budShape(g, x, y, r0, fill) {
+  petalShape(g, x, y, r0, r0 * 0.7, 0, fill);
+  petalShape(g, x, y, r0 * 0.7, r0 * 0.5, 0.5, fill);
+  petalShape(g, x, y, r0 * 0.7, r0 * 0.5, -0.5, fill);
+}
+
+// Wall panel: gold double frame, corner rosettes, a symmetrical stem spray whose centerpiece
+// follows the variant (rose / tulip / iris), or a gold vase spray for niches.
+export function floralPanelTexture(s = 512, seed = 17, variant = "rose") {
+  const c = canvas(s), g = c.getContext("2d"), r = rng(seed);
+  paintMarble(g, s, r, "#f7f2e6");
+  const m = s * 0.07, m2 = m + s * 0.024, cx = s / 2, base = s * 0.87;
+  g.strokeStyle = GOLD;
+  g.lineWidth = s * 0.012;
+  g.strokeRect(m, m, s - 2 * m, s - 2 * m);
+  g.lineWidth = s * 0.005;
+  g.strokeRect(m2, m2, s - 2 * m2, s - 2 * m2);
+  [[m2, m2], [s - m2, m2], [m2, s - m2], [s - m2, s - m2]].forEach(([x, y]) => rose(g, x, y, s * 0.042, DUSTY_PINK));
+  g.lineCap = "round";
+  g.strokeStyle = EMERALD_D;
+  g.lineWidth = s * 0.009;
+  g.beginPath();
+  g.moveTo(cx, base);
+  g.bezierCurveTo(cx - s * 0.03, s * 0.66, cx + s * 0.03, s * 0.5, cx, s * 0.34);
+  g.stroke();
+  [-1, 1].forEach((d) => {
+    g.beginPath();
+    g.moveTo(cx, s * 0.74);
+    g.bezierCurveTo(cx + d * s * 0.1, s * 0.7, cx + d * s * 0.2, s * 0.6, cx + d * s * 0.25, s * 0.46);
+    g.stroke();
+    g.lineWidth = s * 0.004;
+    g.beginPath();
+    g.moveTo(cx + d * s * 0.16, s * 0.62);
+    g.bezierCurveTo(cx + d * s * 0.24, s * 0.6, cx + d * s * 0.28, s * 0.66, cx + d * s * 0.24, s * 0.7);
+    g.stroke();
+    g.lineWidth = s * 0.009;
+  });
+  for (let l = 0; l < 4; l++)
+    [-1, 1].forEach((d) => leafShape(g, cx + d * s * 0.012, s * (0.78 - l * 0.1), s * (0.11 - l * 0.012), s * 0.028, d * (0.9 + l * 0.12)));
+  if (variant === "vase") {
+    g.fillStyle = GOLD;
+    g.beginPath();
+    g.moveTo(cx - s * 0.07, base);
+    g.quadraticCurveTo(cx - s * 0.1, s * 0.78, cx - s * 0.045, s * 0.76);
+    g.lineTo(cx + s * 0.045, s * 0.76);
+    g.quadraticCurveTo(cx + s * 0.1, s * 0.78, cx + s * 0.07, base);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = EMERALD_D;
+    g.lineWidth = s * 0.007;
+    for (let k = -2; k <= 2; k++) {
+      g.beginPath();
+      g.moveTo(cx, s * 0.76);
+      g.quadraticCurveTo(cx + k * s * 0.09, s * 0.6, cx + k * s * 0.13, s * (0.44 - (1 - Math.abs(k)) * 0.12));
+      g.stroke();
+    }
+    rose(g, cx, s * 0.3, s * 0.066, DEEP_RED);
+    tulip(g, cx - s * 0.14, s * 0.4, s * 0.055, DUSTY_PINK, -0.4);
+    tulip(g, cx + s * 0.14, s * 0.4, s * 0.055, DUSTY_PINK, 0.4);
+    iris(g, cx - s * 0.13, s * 0.52, s * 0.05, PALE_BLUE);
+    iris(g, cx + s * 0.13, s * 0.52, s * 0.05, PALE_BLUE);
+  } else if (variant === "tulip") {
+    tulip(g, cx, s * 0.3, s * 0.1, DEEP_RED);
+    rose(g, cx - s * 0.24, s * 0.46, s * 0.06, DUSTY_PINK);
+    rose(g, cx + s * 0.24, s * 0.46, s * 0.06, DUSTY_PINK);
+  } else if (variant === "iris") {
+    iris(g, cx, s * 0.3, s * 0.1, PALE_BLUE);
+    rose(g, cx - s * 0.24, s * 0.46, s * 0.06, DUSTY_PINK);
+    rose(g, cx + s * 0.24, s * 0.46, s * 0.06, DUSTY_PINK);
+  } else {
+    rose(g, cx, s * 0.3, s * 0.09, DEEP_RED);
+    tulip(g, cx - s * 0.25, s * 0.46, s * 0.065, DUSTY_PINK, -0.3);
+    tulip(g, cx + s * 0.25, s * 0.46, s * 0.065, DUSTY_PINK, 0.3);
+  }
+  const budCol = variant === "iris" ? DEEP_RED : PALE_BLUE;
+  budShape(g, cx - s * 0.12, s * 0.56, s * 0.028, budCol);
+  budShape(g, cx + s * 0.12, s * 0.56, s * 0.028, budCol);
+  for (let k = 0; k < 26; k++) {
+    g.beginPath();
+    g.arc(m2 + s * 0.04 + r() * (s - 2 * m2 - s * 0.08), m2 + s * 0.04 + r() * (s - 2 * m2 - s * 0.08), s * 0.004 + r() * s * 0.004, 0, Math.PI * 2);
+    g.fillStyle = `rgba(201,161,74,${0.35 + r() * 0.4})`;
+    g.fill();
+  }
+  const t = finish(c);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+// Flowering vine strip: repeats along arch contours (horizontal) or pillar shafts (vertical).
+export function vineStripTexture(w = 1024, h = 160, seed = 23, vertical = false) {
+  const c = canvas(w, h), g = c.getContext("2d"), r = rng(seed);
+  paintMarble(g, Math.max(w, h), r, "#f7f2e6");
+  g.strokeStyle = GOLD;
+  g.lineWidth = 3;
+  g.strokeRect(2, 2, w - 4, h - 4);
+  const mid = h * 0.52, amp = h * 0.2;
+  g.strokeStyle = EMERALD_D;
+  g.lineWidth = h * 0.02;
+  g.lineCap = "round";
+  g.beginPath();
+  for (let x = 0; x <= w; x += 8) {
+    const y = mid + Math.sin((x / w) * Math.PI * 6) * amp;
+    x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+  }
+  g.stroke();
+  const kinds = ["rose", "tulip", "bud", "iris"];
+  const n = 6;
+  for (let k = 0; k < n; k++) {
+    const x = (k + 0.5) * (w / n);
+    const y = mid + Math.sin((x / w) * Math.PI * 6) * amp;
+    const kind = kinds[k % 4];
+    const R = h * (kind === "bud" ? 0.09 : 0.15);
+    if (kind === "rose") rose(g, x, y - R * 0.6, R, k % 8 < 4 ? DEEP_RED : DUSTY_PINK);
+    else if (kind === "tulip") tulip(g, x, y - R * 0.6, R * 1.1, PALE_BLUE);
+    else if (kind === "iris") iris(g, x, y - R * 0.5, R, DUSTY_PINK);
+    else budShape(g, x, y - R, R * 0.9, DEEP_RED);
+    leafShape(g, x - h * 0.05, y + h * 0.02, h * 0.16, h * 0.045, -2.2);
+    leafShape(g, x + h * 0.05, y + h * 0.02, h * 0.16, h * 0.045, -0.9);
+  }
+  if (!vertical) return finish(c);
+  const v = canvas(h, w), vg = v.getContext("2d");
+  vg.translate(h / 2, w / 2);
+  vg.rotate(Math.PI / 2);
+  vg.drawImage(c, -w / 2, -h / 2);
+  return finish(v);
+}
+
+// Restrained border band for ceiling lines: a repeating palmette vine between gold fillets.
+export function borderFloralTexture(w = 1024, h = 192, seed = 31) {
+  const c = canvas(w, h), g = c.getContext("2d"), r = rng(seed);
+  paintMarble(g, w, r, "#f7f2e6");
+  g.strokeStyle = GOLD;
+  g.lineWidth = 3;
+  g.strokeRect(2, 2, w - 4, h - 4);
+  g.lineWidth = 1.5;
+  g.strokeRect(10, 10, w - 20, h - 20);
+  const mid = h / 2, n = 8;
+  g.strokeStyle = EMERALD;
+  g.lineWidth = h * 0.03;
+  g.lineCap = "round";
+  for (let k = 0; k < n; k++) {
+    const x = (k + 0.5) * (w / n);
+    g.beginPath();
+    g.moveTo(x - (w / n) * 0.3, mid + h * 0.22);
+    g.quadraticCurveTo(x, mid - h * 0.3, x + (w / n) * 0.3, mid + h * 0.22);
+    g.stroke();
+    rose(g, x, mid - h * 0.06, h * 0.11, k % 2 ? DUSTY_PINK : PALE_BLUE);
+    leafShape(g, x - (w / n) * 0.3, mid + h * 0.2, h * 0.14, h * 0.05, -2.4);
+    leafShape(g, x + (w / n) * 0.3, mid + h * 0.2, h * 0.14, h * 0.05, -0.7);
+  }
+  return finish(c);
+}
+
 export function dadoTexture() {
   const w = 256, h = 640, c = canvas(w, h), g = c.getContext("2d");
   paintMarble(g, Math.max(w, h), rng(3), "#f1e8d6");

@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import * as THREE from "three";
-import { frameShape, archTube } from "@/three/geometry";
+import { frameShape, archTube, archPoints } from "@/three/geometry";
 import { getMaterials } from "@/three/materials";
-import { bandTexture, reliefNormal } from "@/three/textures";
+import { bandTexture, reliefNormal, vineStripTexture } from "@/three/textures";
 import { Merlons, Chhajja, Guldasta, Spandrels, Muqarnas } from "@/scenes/shared/Ornaments";
 
 export const ARCH = { W: 12, H: 11, half: 2.7, spring: 5.0, rise: 3.6, depth: 1.4 };
@@ -54,6 +54,45 @@ function Rosette({ position, scale = 1 }) {
       </mesh>
     </group>
   );
+}
+
+// Delicate floral band following the inner arch contour (fit to the arch curve, one texture).
+function ArchFloralBand({ half, spring, rise, y0 = 0, offset = 0.09, width = 0.34 }) {
+  const m = getMaterials();
+  const geo = useMemo(() => {
+    const pts = archPoints(half, spring, rise, 0, 0, 96);
+    const n = pts.length;
+    const pos = new Float32Array((n + 1) * 8);
+    const uv = new Float32Array((n + 1) * 4);
+    const idx = [];
+    for (let i = 0; i <= n; i++) {
+      const p = pts[Math.min(i, n - 1)];
+      const q = pts[Math.min(i + 1, n - 1)];
+      const t = Math.atan2(q.y - p.y, q.x - p.x);
+      const nx = Math.sin(t) * width * 0.5, ny = -Math.cos(t) * width * 0.5;
+      pos.set([p.x + nx, p.y + ny, offset, p.x - nx, p.y - ny, offset], i * 8);
+      uv.set([i / n, 1, i / n, 0], i * 4);
+      if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  }, [half, spring, rise, offset, width]);
+  const tex = useMemo(() => {
+    const t = vineStripTexture(1024, 160, 47);
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    return t;
+  }, []);
+  const mat = useMemo(
+    () => new THREE.MeshStandardMaterial({
+      map: tex, normalMap: reliefNormal(tex.image, 1.6, 1.2), normalScale: new THREE.Vector2(0.6, 0.6),
+      color: "#ffffff", roughness: 0.32, envMapIntensity: 1.1,
+    }),
+    [tex]
+  );
+  return <mesh geometry={geo} material={mat} position={[0, y0, 0]} />;
 }
 
 function Alfiz() {
@@ -109,6 +148,12 @@ export function CenterFacade() {
       <mesh geometry={g.main} material={m.marble} position={[0, 0, -ARCH.depth]} castShadow receiveShadow />
       <mesh geometry={g.pishtaq} material={m.marble} position={[0, 0, 0.02]} castShadow receiveShadow />
       <mesh geometry={g.inner} material={m.marbleDeep} position={[0, 0, -ARCH.depth - INNER.depth]} receiveShadow />
+      <ArchFloralBand half={INNER.half + 0.22} spring={INNER.spring + 0.22} rise={INNER.rise + 0.24} offset={-ARCH.depth - INNER.depth * 0.55} />
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * (ARCH.half + 0.95), 2.45, -ARCH.depth - 0.02]} material={m.floralVase}>
+          <boxGeometry args={[0.035, 3.6, 1.15]} />
+        </mesh>
+      ))}
       <mesh geometry={g.trimCusp} material={m.gold} />
       <mesh geometry={g.trimOuter} material={m.gold} />
       <mesh geometry={g.step} material={m.marble} castShadow />
